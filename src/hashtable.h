@@ -1,5 +1,5 @@
-#ifndef I2CIP_HASHTABLE_H_
-#define I2CIP_HASHTABLE_H_
+#ifndef FSM_HASHTABLE_H_
+#define FSM_HASHTABLE_H_
 
 // Constants
 #define HASHTABLE_OFFSET 31

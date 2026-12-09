@@ -1,19 +1,19 @@
-#ifndef I2CIP_HASHTABLE_H_
+#ifndef FSM_HASHTABLE_H_
 #error __FILE__ should only be included AFTER <hashtable.h>
 // #include <comparators.h>
 #endif
 
-#ifdef I2CIP_HASHTABLE_H_
+#ifdef FSM_HASHTABLE_H_
 
-#ifndef I2CIP_HASHTABLE_T_
-#define I2CIP_HASHTABLE_T_
+#ifndef FSM_HASHTABLE_T_
+#define FSM_HASHTABLE_T_
 
 #include <stdlib.h>
 #include <string.h>
 
 #include <Arduino.h>
 
-#include "debug_i2cip.h"
+#include "debug_fsm.h"
 
 inline static uint8_t _hash_function(const char* s) {
   unsigned index;
@@ -28,12 +28,8 @@ inline static uint8_t _hash_function(const char* s) {
 template <typename T> HashTableEntry<T>::HashTableEntry(const char* key, T* value, HashTableEntry<T>* last, bool owns) : key(key), value(value), next(last), owns(owns) { }
 
 template <typename T> HashTableEntry<T>::~HashTableEntry() {
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("~HT['"));
-    I2CIP_DEBUG_SERIAL.print(this->key);
-    I2CIP_DEBUG_SERIAL.println(F("']"));
-    DEBUG_DELAY();
+  #ifdef FSM_DEBUG_SERIAL
+    FSM_DEBUG_SERIAL.println(String(_F("~HT['")) + String(this->key) + String(_F("']")));
   #endif
 
   // Free our key then trigger the next entry
@@ -72,13 +68,8 @@ template <typename T> T* HashTable<T>::operator[](const char* key) const {
 // Public methods
 
 template <typename T> HashTableEntry<T>* HashTable<T>::set(const char* key, T* value, bool overwrite) {
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("HashTable Set "));
-    I2CIP_DEBUG_SERIAL.print(key);
-    I2CIP_DEBUG_SERIAL.print(F(" @0x"));
-    I2CIP_DEBUG_SERIAL.println((uintptr_t)value, HEX);
-    DEBUG_DELAY();
+  #ifdef FSM_DEBUG_SERIAL
+    FSM_DEBUG_SERIAL.println(String(_F("HashTable Set ")) + String(key) + String(_F(" @0x")) + String((uintptr_t)value, HEX));
   #endif
 
   if(key == nullptr) return nullptr;
@@ -107,11 +98,8 @@ template <typename T> HashTableEntry<T>* HashTable<T>::set(const char* key, T* v
 }
 
 template <typename T> HashTableEntry<T>* HashTable<T>::get(const char* key) const {
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("HashTable Get "));
-    I2CIP_DEBUG_SERIAL.println(key);
-    DEBUG_DELAY();
+  #ifdef FSM_DEBUG_SERIAL
+    FSM_DEBUG_SERIAL.println(String(_F("HashTable Get ")) + String(key));
   #endif
   if(key == nullptr) return nullptr;
   uint8_t index = _hash_function(key);
@@ -128,11 +116,8 @@ template <typename T> HashTableEntry<T>* HashTable<T>::get(const char* key) cons
 }
 
 template <typename T> bool HashTable<T>::remove(const char* key) {
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("HashTable Remove "));
-    I2CIP_DEBUG_SERIAL.println(key);
-    DEBUG_DELAY();
+  #ifdef FSM_DEBUG_SERIAL
+    FSM_DEBUG_SERIAL.println(String(_F("HashTable Remove ")) + String(key));
   #endif
 
   if(key == nullptr) return false;

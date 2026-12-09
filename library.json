@@ -1,9 +1,10 @@
 {
   "name": "FiniteStateMachine",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     {
-      "name": "DebugJson"
+      "name": "DebugJson",
+      "version": ">=1.0.0"
     }
   ],
   "build": {

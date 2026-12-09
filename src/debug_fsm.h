@@ -1,36 +1,18 @@
 #include <Arduino.h>
 
-// Uncomment to enable debug
-// #define DEBUG 1
-#define DEBUG_USE_BP 1
+#include <DebugJson.h>
 
-// CROSS-LIBRARY DEBUG COMPATIBILITY
-#ifdef DEBUG
-#if DEBUG == true
-#ifndef DEBUG_SERIAL
-#define DEBUG_SERIAL Serial
-#endif
-#endif
-#endif
+#define FSM_DEBUG_SERIAL DebugJsonBreakpoints // Uncomment to enable debug
 
+// #define FSM_DEBUG_USE_BP 1 // Uncomment to enable breakpoints (file path, line number) in debug output
 
-// #include <DebugJson.h>
+// #define DEBUG_DISABLE_FSTRINGS 1 // Uncomment to use regular strings instead of F() macro
 
-#ifdef DEBUG_SERIAL
-// Just once
-// #define FSM_DEBUG_SERIAL DEBUG_SERIAL
-// #define FSM_DEBUG_SERIAL DebugJsonOut
-
-#ifndef DEBUG_DELAY
-#define DEBUG_DELAY() { delayMicroseconds(10); }
-#endif
-#endif
-
-
-// #define DEBUG_DISABLE_FSTRINGS 1
 #ifdef DEBUG_DISABLE_FSTRINGS
 #if DEBUG_DISABLE_FSTRINGS == 1
 #define _F(x) x
 #endif
 #endif
-#define _F(x) F(x)
+#ifndef _F
+  #define _F(x) F(x)
+#endif

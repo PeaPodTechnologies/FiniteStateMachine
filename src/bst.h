@@ -1,5 +1,5 @@
-#ifndef I2CIP_BST_H_
-#define I2CIP_BST_H_
+#ifndef FSM_BST_H_
+#define FSM_BST_H_
 
 #include <type_traits>
 

@@ -65,8 +65,8 @@ namespace FSM {
   }
 
   template <typename T> void State<T>::set(const T& val) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON("SETVAL " + stateToString(val));
       #else
         String m = _F("State ");
@@ -79,7 +79,7 @@ namespace FSM {
         m += _F(" Conditionals");
         if(this->disabled) m += _F(", Disabled");
         // DEBUG_JSON(m.c_str(), m.length());
-        DEBUG_JSON(m);
+        FSM_DEBUG_SERIAL.println(m);
         // 
         // Serial.print(">>>");
         // Serial.println(m);

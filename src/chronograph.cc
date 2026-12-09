@@ -23,8 +23,8 @@ const fsm_timestamp_t& IntervalCallback::childReference(const fsm_timestamp_t& v
   if(val > (this->delta + this->phase)) {
     this->now = val % this->delta; // leaves phase in
 
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("CHRONO RESET"));
       #else
         String m = _F("Chrono: Interval ");
@@ -32,7 +32,7 @@ const fsm_timestamp_t& IntervalCallback::childReference(const fsm_timestamp_t& v
         if(this->key != FSM_KEY_NULL) { m += '\''; m += this->key; m += "' "; }
         m += _F("Reset");
         // DEBUG_JSON(m.c_str(), m.length());
-        DEBUG_JSON(m);
+        FSM_DEBUG_SERIAL.println(m);
       #endif
     #endif
 
@@ -46,8 +46,8 @@ fsm_timestamp_t IntervalCallback::get(void) { return this->now; }
 
 void IntervalCallback::set(const fsm_timestamp_t& val) {
   this->now = val;
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON("CHRONO INTSET " + timestampToString(val));
     #else
       String m = _F("Chrono: Interval ");
@@ -57,9 +57,9 @@ void IntervalCallback::set(const fsm_timestamp_t& val) {
       m += timestampToString(val);
       m += ')';
       // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
-  #endif // DEBUG
+  #endif // FSM_DEBUG_SERIAL
   this->operator()(val);
 }
 
@@ -72,8 +72,8 @@ FlagInterval::FlagInterval(fsm_key_t key, const fsm_timestamp_t& delta, Flag* fl
 FlagInterval::FlagInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert) : flag(flag), IntervalCallback(key, delta, phase, nullptr, CB_COMP, invert) { }
 
 void FlagInterval::childCallback(bool comp, const fsm_timestamp_t& val, const fsm_timestamp_t& ref) {
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(comp ? _F("CHRONO FLAGINT 1") : _F("CHRONO FLAGINT 0"));
     #else
       String m = _F("Chrono: FlagInterval ");
@@ -81,9 +81,9 @@ void FlagInterval::childCallback(bool comp, const fsm_timestamp_t& val, const fs
       m += _F("Set (");
       m += Flag::toString(comp);
       m += ')';
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
-  #endif // DEBUG
+  #endif // FSM_DEBUG_SERIAL
   this->flag->set(comp);
 }
 
@@ -104,8 +104,8 @@ void ChronoEvent::callOperator(const fsm_timestamp_t& val, const fsm_timestamp_t
   if(!this->triggered && result) {
     this->triggered = true;
 
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("CHRONO EVENT"));
       #else
         String m = _F("Chrono: Event ");
@@ -114,9 +114,9 @@ void ChronoEvent::callOperator(const fsm_timestamp_t& val, const fsm_timestamp_t
         
         m += _F("Triggered");
         // DEBUG_JSON(m.c_str(), m.length());
-        DEBUG_JSON(m);
+        FSM_DEBUG_SERIAL.println(m);
       #endif
-    #endif // DEBUG
+    #endif // FSM_DEBUG_SERIAL
 
     this->executeCallback(val, ref);
   } else if(!result) {
@@ -137,8 +137,8 @@ void FlagEvent::callOperator(const fsm_timestamp_t& val, const fsm_timestamp_t& 
   }
 }
 void FlagEvent::childCallback(bool comp, const fsm_timestamp_t& val, const fsm_timestamp_t& ref) {
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(comp ? _F("CHRONO FLAGEVENT 1") : _F("CHRONO FLAGEVENT 0"));
     #else
       String m = _F("Chrono: FlagEvent ");
@@ -147,9 +147,9 @@ void FlagEvent::childCallback(bool comp, const fsm_timestamp_t& val, const fsm_t
       m += Flag::toString(comp);
       m += ')';
       // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
-  #endif
+  #endif // FSM_DEBUG_SERIAL
 
   this->flag->set(comp);
 }
@@ -164,8 +164,8 @@ Chronograph::Chronograph(const fsm_timestamp_t& start) : start(start), State<fsm
 void Chronograph::set(const fsm_timestamp_t& _val) {
   const fsm_timestamp_t val = _val % TWENTYFOURHRS_MILLIS;
   
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON("CHRONO SET " + timestampToString(val));
     #else
       String m = _F("Chrono: Set Time (");
@@ -175,9 +175,9 @@ void Chronograph::set(const fsm_timestamp_t& _val) {
       m += ')';
 
       // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
-  #endif
+  #endif // FSM_DEBUG_SERIAL
 
   const fsm_timestamp_t last = State<fsm_timestamp_t>::get();
 
@@ -207,8 +207,8 @@ ConditionalCallback<fsm_timestamp_t>* Chronograph::addEvent(fsm_key_t key, const
 ChronoEvent* Chronograph::addEventFlag(const fsm_timestamp_t& timestamp, Flag* flag, bool invert) { 
   return addEventFlag(flag->getKey(), timestamp, flag, invert); }  
 ChronoEvent* Chronograph::addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag* flag, bool invert) { 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("Chrono: Add FlagEvent ");
@@ -225,8 +225,8 @@ ChronoEvent* Chronograph::addEventFlag(fsm_key_t key, const fsm_timestamp_t& tim
       } else {
         m += ')';
       }
-      // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      // FSM_DEBUG_SERIAL.println(m.c_str(), m.length());
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
   FlagEvent* event = new FlagEvent(key, timestamp, flag, invert);
@@ -259,8 +259,8 @@ IntervalCallback* Chronograph::addInterval(fsm_key_t key, const fsm_timestamp_t&
 
   intervals[n] = new IntervalCallback(key, delta, phase, (const void*)cb, CB_COMPVAL, invert);
 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("Chrono: Add Interval ");
@@ -273,8 +273,8 @@ IntervalCallback* Chronograph::addInterval(fsm_key_t key, const fsm_timestamp_t&
         m += phase;
       }
       m += "ms)";
-      // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      // FSM_DEBUG_SERIAL.println(m.c_str(), m.length());
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 
@@ -315,8 +315,8 @@ IntervalCallback* Chronograph::addInterval(fsm_key_t key, const fsm_timestamp_t&
 
   intervals[n] = new IntervalCallback(key, delta, phase, (const void*)cb, CB_COMPVALREFARGS, invert, callbackArgs, ownsCallbackArgs);
 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("Chrono: Add Interval ");
@@ -328,7 +328,7 @@ IntervalCallback* Chronograph::addInterval(fsm_key_t key, const fsm_timestamp_t&
         m += phase;
       }
       m += "ms)";
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 
@@ -360,8 +360,8 @@ IntervalCallback* Chronograph::addIntervalFlag(fsm_key_t key, const fsm_timestam
   intervals[n] = new FlagInterval(key, delta, phase, flag, invert);
   if(intervals[n] == nullptr) {/*Serial.println('~');*/ return nullptr;}
 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("Chrono: Add FlagInterval ");
@@ -383,7 +383,7 @@ IntervalCallback* Chronograph::addIntervalFlag(fsm_key_t key, const fsm_timestam
         m += ')';
       }
       // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 
@@ -417,8 +417,8 @@ IntervalCallback* Chronograph::addIntervalFlag(fsm_key_t key, const fsm_timestam
   intervals[n] = new IntervalCallback(key, delta, phase, (const void*)cb, CB_COMPVALREFARGS, invert, new CallbacksArgsFlag(callbackFlag), true);
   if(intervals[n] == nullptr) { return nullptr; }
 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("Chrono: Add FlagInterval ");
@@ -437,7 +437,7 @@ IntervalCallback* Chronograph::addIntervalFlag(fsm_key_t key, const fsm_timestam
       } else {
         m += ')';
       }
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 
@@ -452,8 +452,8 @@ IntervalCallback* Chronograph::addTwentyFourTimeout(fsm_key_t key, const fsm_tim
 
   intervals[n] = new IntervalCallback(key, TWENTYFOURHRS_MILLIS, phase, (const void*)cb, CB_COMPVAL, invert);
   
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("Chrono: Add 24HR FlagInterval ");
@@ -464,8 +464,8 @@ IntervalCallback* Chronograph::addTwentyFourTimeout(fsm_key_t key, const fsm_tim
         m += phase;
         m += "ms)";
       }
-      // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      // FSM_DEBUG_SERIAL.println(m.c_str(), m.length());
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 

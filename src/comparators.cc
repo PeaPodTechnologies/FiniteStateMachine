@@ -2,6 +2,7 @@
 #include <state.h>
 
 #include <debug_fsm.h>
+
 #include <number.h>
 
 using namespace FSM;
@@ -42,8 +43,8 @@ template <> bool ConditionalCallback<bool>::compare(comparators_t cmp, const boo
       result = NOP_COMP_BOOL;
       break;
   }
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       String m = _F("CMPFLG ");
       m += stateToString(val);
       m += ' ';
@@ -63,7 +64,7 @@ template <> bool ConditionalCallback<bool>::compare(comparators_t cmp, const boo
       m += " | ";
       m += (int)iref;
       m += ')';
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
       // Serial.print(">>>");
       // Serial.println(m);
     #endif
@@ -73,11 +74,6 @@ template <> bool ConditionalCallback<bool>::compare(comparators_t cmp, const boo
 
 template <> bool ConditionalCallback<Number>::compare(comparators_t cmp, const Number& val, const Number& ref) {
   if(ref.isNaN()) {
-    // #ifdef FSM_DEBUG_SERIAL
-    //   DEBUG_DELAY();
-    //   FSM_DEBUG_SERIAL.print(_F("[Variable Ref NaN - Always True]\n"));
-    //   DEBUG_DELAY();
-    // #endif
     return true;
   }
 
@@ -105,8 +101,8 @@ template <> bool ConditionalCallback<Number>::compare(comparators_t cmp, const N
       result = NOP_COMP_NUMBER;
       break;
   }
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       String m = _F("CMPVAR ");
       m += stateToString(val);
       m += ' ';
@@ -122,7 +118,7 @@ template <> bool ConditionalCallback<Number>::compare(comparators_t cmp, const N
       m += _F(" Ref (");
       m += ref.toString();
       m += ')';
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
       // Serial.print(">>>");
       // Serial.println(m);
     #endif
@@ -155,8 +151,8 @@ template <> bool ConditionalCallback<fsm_timestamp_t>::compare(comparators_t cmp
       result = NOP_COMP_NUMBER;
       break;
   }
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       String m = _F("CMPTIM ");
       m += timestampToString(val);
       m += ' ';
@@ -173,7 +169,7 @@ template <> bool ConditionalCallback<fsm_timestamp_t>::compare(comparators_t cmp
       m += _F(" Ref (");
       m += timestampToString(ref);
       m += ')';
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
       // Serial.print(">>>");
       // Serial.println(m);
     #endif
@@ -182,8 +178,8 @@ template <> bool ConditionalCallback<fsm_timestamp_t>::compare(comparators_t cmp
 }
 
 BangBangConditional::BangBangConditional(const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype) : low(Number::minimum(lo, hi)), high(Number::maximum(lo, hi)), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<Number>(CMP_LES, low, (double)hi < (double)lo) {
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("New BangBang [");
@@ -195,8 +191,8 @@ BangBangConditional::BangBangConditional(const Number& lo, const Number& hi, con
       double h = hi;
       m += (unsigned)(((unsigned)(h * 100) - (unsigned)hi) / 100);
       m += ']';
-      // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      // FSM_DEBUG_SERIAL.println(m.c_str(), m.length());
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 }
@@ -210,8 +206,8 @@ BangBangConditional::BangBangConditional(const Number& lo, const Number& hi, con
 // wITH KEYS
 
 BangBangConditional::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype) : low(Number::minimum(lo, hi)), high(Number::maximum(lo, hi)), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<Number>(key, CMP_LES, low, (double)hi < (double)lo) {
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON();
     #else
       String m = _F("New BangBang [");
@@ -223,8 +219,8 @@ BangBangConditional::BangBangConditional(fsm_key_t key, const Number& lo, const 
       double h = hi;
       m += (unsigned)(((unsigned)(h * 100) - (unsigned)hi) / 100);
       m += ']';
-      // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      // FSM_DEBUG_SERIAL.println(m.c_str(), m.length());
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 }
@@ -239,14 +235,14 @@ void BangBangConditional::childCallback(bool comp, const Number& val, const Numb
   this->state = (ref == this->high);
 
   const void* fn = this->state ? this->rising : this->falling;
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(this->state ? _F("BANGCB 1") : _F("BANGCB 0"));
     #else
       String m = _F("BangBang ");
       m += (this->state ? _F("High") : _F("Low"));
-      // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      // FSM_DEBUG_SERIAL.println(m.c_str(), m.length());
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 
@@ -298,22 +294,22 @@ const Number& BangBangConditional::childReference(const Number& val) {
 void BangBangConditional::callOperator(const Number& val, const Number& ref) {
   bool result = compare(this->comparator, val, ref);
   if(!this->triggered && result) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("BANGOP 1"));
       #else
-        DEBUG_JSON(_F("BangBang Triggered"));
+        FSM_DEBUG_SERIAL.println(_F("BangBang Triggered"));
       #endif
     #endif
     this->triggered = true;
     this->executeCallback(val, ref);
   } else if(!result) {
     // Reset
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("BANGOP 0"));
       #else
-        DEBUG_JSON(_F("BangBang Trigger Reset"));
+        FSM_DEBUG_SERIAL.println(_F("BangBang Trigger Reset"));
       #endif
     #endif
     this->triggered = false;
@@ -348,11 +344,11 @@ LatchingConditional::LatchingConditional(fsm_key_t key, cb_comp_t cb, bool inver
 void LatchingConditional::callOperator(const bool& val, const bool& ref) {
   bool result = compare(this->comparator, val, ref);
   if(!this->triggered && result) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("LACHOP 1"));
       #else
-        DEBUG_JSON(_F("Latch Triggered"));
+        FSM_DEBUG_SERIAL.println(_F("Latch Triggered"));
       #endif
     #endif
     this->triggered = true;
@@ -360,11 +356,11 @@ void LatchingConditional::callOperator(const bool& val, const bool& ref) {
   } else if(!result) {
     // Reset
     this->triggered = false;
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("LACHOP 0"));
       #else
-        DEBUG_JSON(_F("Latch Trigger Reset"));
+        FSM_DEBUG_SERIAL.println(_F("Latch Trigger Reset"));
       #endif
     #endif
   }
@@ -375,14 +371,14 @@ void LatchingConditional::childCallback(bool comp, const bool& val, const bool& 
   this->triggered = false;
 
   const void* fn = val ? this->rising : this->falling;
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(val ? _F("LATCHCB 1") : _F("LATCHCB 0"));
     #else
       if(val) {
-        DEBUG_JSON(_F("Latch Set 1"));
+        FSM_DEBUG_SERIAL.println(_F("Latch Set 1"));
       } else {
-        DEBUG_JSON(_F("Latch Reset 0"));
+        FSM_DEBUG_SERIAL.println(_F("Latch Reset 0"));
       }
     #endif
   #endif

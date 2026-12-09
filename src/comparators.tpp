@@ -22,8 +22,8 @@
 namespace FSM {
 
   template <typename T> ConditionalCallback<T>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : key(key), comparator(cmp), reference(ref), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), invert(invert), getReference(getReference) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON();
       #else
         String m = _F("New Callback ");
@@ -55,7 +55,7 @@ namespace FSM {
           m += String((unsigned long)this->callback, HEX);
         }
         // DEBUG_JSON(m.c_str(), m.length());
-        DEBUG_JSON(m);
+        FSM_DEBUG_SERIAL.println(m);
       #endif
     #endif
   }
@@ -126,8 +126,8 @@ namespace FSM {
   template <typename T> const T& ConditionalCallback<T>::childReference(const T& val) { return this->reference; }
 
   template <typename T> void ConditionalCallback<T>::operator()(const T& val) { 
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("CALLOP"));
       #else
         String m = _F("Condition ");
@@ -136,8 +136,8 @@ namespace FSM {
         m += _F("CallOp; ");
         if(this->disabled){
           m += _F("CB Disabled");
-          // DEBUG_JSON(m.c_str(), m.length());
-          DEBUG_JSON(m);
+          // FSM_DEBUG_SERIAL.println(m.c_str());
+          FSM_DEBUG_SERIAL.println(m);
           // Serial.print(">>>");
           // Serial.println(m);
         }
@@ -150,22 +150,22 @@ namespace FSM {
     // Update the reference value
     if (this->getReference != nullptr) {
       this->reference = this->getReference(val);
-      #ifdef DEBUG_JSON
-        #ifndef DEBUG_USE_BP
+      #ifdef FSM_DEBUG_SERIAL
+        #ifndef FSM_DEBUG_USE_BP
           m += _F("DYN = ");
         #endif
       #endif
     } else {
       this->reference = this->childReference(val);
     }
-    #ifdef DEBUG_JSON
-      #ifndef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifndef FSM_DEBUG_USE_BP
         m += _F("Ref = ");
         m += stateToString<T>(this->reference);
         // Serial.print(">>>");
         // Serial.println(m);
         // DEBUG_JSON(m.c_str(), m.length());
-        DEBUG_JSON(m);
+        FSM_DEBUG_SERIAL.println(m);
         // delay(1);
       #endif
     #endif
@@ -176,14 +176,14 @@ namespace FSM {
   template <typename T> void ConditionalCallback<T>::operator()(const T& val, const T& ref) { this->callOperator(val, ref); }
 
   template <typename T> void ConditionalCallback<T>::setComparator(comparators_t cmp) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON("SETCMP" + String(parseComparator(cmp)));
       #else
         String m = _F("Comparator Change = ");
         m += parseComparator(cmp);
-        // DEBUG_JSON(m.c_str(), m.length());
-        DEBUG_JSON(m);
+        // FSM_DEBUG_SERIAL.println(m.c_str());
+        FSM_DEBUG_SERIAL.println(m);
       #endif
     #endif
     this->comparator = cmp;
@@ -198,8 +198,8 @@ namespace FSM {
   template <typename T> void ConditionalCallback<T>::executeCallback(const T& val, const T& ref) {
     bool _ = this->invert ? false : true;
 
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         String m = _F("CBEXEC (");
         if(this->callbacktype >= CB_COMP) {
           m += stateToString<bool>(_);
@@ -238,32 +238,12 @@ namespace FSM {
         // Serial.print(">>>");
         // Serial.println(m);
         // delay(1);
-        DEBUG_JSON(m);
+        FSM_DEBUG_SERIAL.println(m);
         // TODO: When the call stack gets too deep all hell breaks loose - @fixed by using a global static buffer
       #endif
     #endif
 
-
-    // #ifdef FSM_DEBUG_SERIAL
-    //   DEBUG_DELAY();
-    //   FSM_DEBUG_SERIAL.print("Passing ");
-    //   FSM_DEBUG_SERIAL.print(_ ? "true" : "false");
-    //   FSM_DEBUG_SERIAL.print("\n");
-    //   DEBUG_DELAY();
-    // #endif
-
     if(this->callback == nullptr) {
-      // Assumes childCallback
-      // #ifdef DEBUG_JSON
-      //   #ifdef DEBUG_USE_BP
-      //     BP_JSON();
-      //   #else
-      //     // TODO: Fix ALL of these
-      //     // DEBUG_JSON(_F("No CB; Child CB"));
-      //     Serial.println(_F(">>>No CB; Child CB"));
-      //     delay(1);
-      //   #endif
-      // #endif
       this->childCallback(_, val, ref);
       return;
     };
@@ -287,7 +267,6 @@ namespace FSM {
         ((cb_compvalrefargs_t)this->callback)(_, val, ref, this->callbackArgs);
         break;
     }
-    // delay(1);
   }
 
   template <typename T> void ConditionalCallback<T>::disable() { this->disabled = true; }

@@ -39,12 +39,13 @@ void BangBangFlagSet::childCallback(bool comp, const Number& val, const Number& 
   this->state = (ref == this->high);
   bool _  = !(this->invert ^ this->state);
 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(_ ? _F("BBFLAG 1") : _F("BBFLAG 0"));
     #else
-    // String m = _F("BangBang FlagSet ")
-    // m += this->state ? 1 : 0
+    String m = _F("BangBang FlagSet ");
+    m += this->state ? 1 : 0;
+    FSM_DEBUG_SERIAL.println(m);
 
     //   FSM_DEBUG_SERIAL.print(_F("BangBang (High)\n"));
     //   DEBUG_DELAY();
@@ -75,8 +76,8 @@ void BangBangFlagSet::childCallback(bool comp, const Number& val, const Number& 
 }
 
 const Number& BangBangFlagSet::childReference(const Number& val) {
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(this->state ? _F("BBREF 1") : _F("BBREF 0"));
     #else
       String m = _F("Flag BangBang State: ");
@@ -87,8 +88,8 @@ const Number& BangBangFlagSet::childReference(const Number& val) {
     this->setComparator(CMP_LES);
     this->triggered = false;
     this->state = false;
-    #ifdef DEBUG_JSON
-      #ifndef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifndef FSM_DEBUG_USE_BP
         m += _F(", Expecting Low");
       #endif
     #endif
@@ -96,16 +97,16 @@ const Number& BangBangFlagSet::childReference(const Number& val) {
     this->setComparator(CMP_GTR);
     this->triggered = false;
     this->state = true;
-    #ifdef DEBUG_JSON
-      #ifndef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifndef FSM_DEBUG_USE_BP
         m += _F(", Expecting High");
       #endif
     #endif
   }
-  #ifdef DEBUG_JSON
-    #ifndef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifndef FSM_DEBUG_USE_BP
       // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
 
@@ -115,11 +116,11 @@ const Number& BangBangFlagSet::childReference(const Number& val) {
 void BangBangFlagSet::callOperator(const Number& val, const Number& ref) {
   bool result = compare(this->comparator, val, ref);
   if(!this->triggered && result) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("BBFCOP 1"));
       #else
-        DEBUG_JSON(_F("Flag BangBang Triggered"));
+        FSM_DEBUG_SERIAL.println(_F("Flag BangBang Triggered"));
       #endif
     #endif
 
@@ -127,11 +128,11 @@ void BangBangFlagSet::callOperator(const Number& val, const Number& ref) {
     this->executeCallback(val, ref);
   } else if(!result) {
     // Reset
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("BBFCOP 0"));
       #else
-        DEBUG_JSON(_F("Flag BangBang Trigger Reset"));
+        FSM_DEBUG_SERIAL.println(_F("Flag BangBang Trigger Reset"));
       #endif
     #endif
     this->triggered = false;
@@ -141,22 +142,22 @@ void BangBangFlagSet::callOperator(const Number& val, const Number& ref) {
 void LatchingFlagSet::callOperator(const bool& val, const bool& ref) {
   bool result = compare(this->comparator, val, ref);
   if(!this->triggered && result) {
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("LAFCOP 1"));
       #else
-        DEBUG_JSON(_F("Flag Latch Triggered"));
+        FSM_DEBUG_SERIAL.println(_F("Flag Latch Triggered"));
       #endif
     #endif
     this->executeCallback(val, ref);
     this->triggered = true;
   } else if(!result) {
     // Reset
-    #ifdef DEBUG_JSON
-      #ifdef DEBUG_USE_BP
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
         BP_JSON(_F("LAFCOP 0"));
       #else
-        DEBUG_JSON(_F("Flag Latch Trigger Reset"));
+        FSM_DEBUG_SERIAL.println(_F("Flag Latch Trigger Reset"));
       #endif
     #endif
     this->triggered = false;
@@ -173,8 +174,8 @@ void LatchingFlagSet::childCallback(bool comp, const bool& val, const bool& ref)
   this->triggered = false;
   bool _ = val ^ ref;
 
-  #ifdef DEBUG_JSON
-    #ifdef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifdef FSM_DEBUG_USE_BP
       BP_JSON(_ ? _F("LAFCAL 1") : _F("LAFCAL 0"));
     #else
       String m = _F("Flag Latch ");
@@ -184,13 +185,13 @@ void LatchingFlagSet::childCallback(bool comp, const bool& val, const bool& ref)
 
 
   // Cast void* cb fn pointer to appropriate type and call
-  #ifdef DEBUG_JSON
-    #ifndef DEBUG_USE_BP
+  #ifdef FSM_DEBUG_SERIAL
+    #ifndef FSM_DEBUG_USE_BP
       m += _F("Flag Set (");
       m += stateToString(_);
       m += ')';
       // DEBUG_JSON(m.c_str(), m.length());
-      DEBUG_JSON(m);
+      FSM_DEBUG_SERIAL.println(m);
     #endif
   #endif
   
