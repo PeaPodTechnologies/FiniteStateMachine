@@ -14,9 +14,9 @@
 template <typename K, typename T> BSTNode<K,T>::BSTNode(K key, T value, BSTNode<K,T>* left, BSTNode<K,T>* right) : key(key), value(value), left(left), right(right) { }
 
 template <typename K, typename T> BSTNode<K,T>::~BSTNode() {
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("~BST[")) + String(this->key) + String(_F("]")));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("~BST[")) + String(this->key) + String(_F("]")));
+  // #endif
   delete(this->left);
   delete(this->right);
 }
@@ -31,9 +31,9 @@ template <typename K, typename T> BST<K,T>::~BST() {
 
 template <typename K, typename T> BSTNode<K,T>* BST<K,T>::insert(K key, T value, BSTNode<K,T>*& root, bool overwrite) {
   // Node empty? Allocate new. Otherwise, insert recursively
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("BST Insert ")) + String(key));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("BST Insert ")) + String(key));
+  // #endif
   if(root == nullptr) {
     root = new BSTNode<K,T>(key, value);
   } else if(key < root->key) {
@@ -52,9 +52,9 @@ template <typename K, typename T> BSTNode<K,T>* BST<K,T>::insert(K key, T value,
 }
 
 template <typename K, typename T> BSTNode<K,T>* BST<K,T>::remove(K key, BSTNode<K,T>*& root) {
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("BST Remove ")) + String(key));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("BST Remove ")) + String(key));
+  // #endif
   BSTNode<K,T>* const match = find(key, root);
   if(match == nullptr) {
     // Match not found

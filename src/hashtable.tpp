@@ -28,9 +28,9 @@ inline static uint8_t _hash_function(const char* s) {
 template <typename T> HashTableEntry<T>::HashTableEntry(const char* key, T* value, HashTableEntry<T>* last, bool owns) : key(key), value(value), next(last), owns(owns) { }
 
 template <typename T> HashTableEntry<T>::~HashTableEntry() {
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("~HT['")) + String(this->key) + String(_F("']")));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("~HT['")) + String(this->key) + String(_F("']")));
+  // #endif
 
   // Free our key then trigger the next entry
   // delete this->key;
@@ -68,9 +68,9 @@ template <typename T> T* HashTable<T>::operator[](const char* key) const {
 // Public methods
 
 template <typename T> HashTableEntry<T>* HashTable<T>::set(const char* key, T* value, bool overwrite) {
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("HashTable Set ")) + String(key) + String(_F(" @0x")) + String((uintptr_t)value, HEX));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("HashTable Set ")) + String(key) + String(_F(" @0x")) + String((uintptr_t)value, HEX));
+  // #endif
 
   if(key == nullptr) return nullptr;
 
@@ -98,9 +98,9 @@ template <typename T> HashTableEntry<T>* HashTable<T>::set(const char* key, T* v
 }
 
 template <typename T> HashTableEntry<T>* HashTable<T>::get(const char* key) const {
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("HashTable Get ")) + String(key));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("HashTable Get ")) + String(key));
+  // #endif
   if(key == nullptr) return nullptr;
   uint8_t index = _hash_function(key);
   if(index >= HASHTABLE_SLOTS) return nullptr;
@@ -116,9 +116,9 @@ template <typename T> HashTableEntry<T>* HashTable<T>::get(const char* key) cons
 }
 
 template <typename T> bool HashTable<T>::remove(const char* key) {
-  #ifdef FSM_DEBUG_SERIAL
-    FSM_DEBUG_SERIAL.println(String(_F("HashTable Remove ")) + String(key));
-  #endif
+  // #ifdef FSM_DEBUG_SERIAL
+  //   FSM_DEBUG_SERIAL.println(String(_F("HashTable Remove ")) + String(key));
+  // #endif
 
   if(key == nullptr) return false;
 
