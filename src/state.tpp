@@ -136,6 +136,7 @@ void State<T>::removeConditional(ConditionalCallback<T> *conditional) {
     if (conditionals[i] == conditional) {
       delete conditionals[i];
       conditionals[i] = nullptr;
+      numconditionals--;
       break;
     }
   }
