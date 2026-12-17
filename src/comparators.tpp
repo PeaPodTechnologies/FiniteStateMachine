@@ -25,7 +25,7 @@ namespace FSM {
     if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs;
   }
 
-  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : key(key), comparator(cmp), reference(ref), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), invert(invert), chainState(chainState), getReference(getReference) {
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : Conditional<T>(cmp, ref, invert), key(key), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), chainState(chainState), getReference(getReference) {
     #ifdef FSM_DEBUG_SERIAL
       #ifdef FSM_DEBUG_USE_BP
         BP_JSON();
@@ -37,7 +37,7 @@ namespace FSM {
         m += parseComparator(cmp);
         m += ' ';
         m += stateToString<T>(ref);
-        if(invert) m += _F(" (INV)");
+        if(this->invert) m += _F(" (INV)");
         if(getReference != nullptr) m += _F(" (DYN)");
         if(this->callback == nullptr) {
           m += _F(", CB None");
@@ -129,13 +129,175 @@ namespace FSM {
 
   template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_getref_t getReference) : ConditionalCallback<T, R>(FSM_KEY_NULL, cmp, ref, nullptr, CB_COMP, false, nullptr, getReference) { }
 
+  // R != void METHODS
+
+  template <typename T, typename R> R ConditionalCallback<T, R>::childCallback(bool comp, const T& val, const T& ref) { return; }
+  template <typename T, typename R> const T& ConditionalCallback<T, R>::childReference(const T& val) { return this->reference; }
+
+  template <typename T, typename R> void ConditionalCallback<T, R>::operator()(const T& val) { 
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
+        BP_JSON(_F("CALLOP"));
+      #else
+        String m = _F("Condition ");
+        // if(this->key.length() > 0) { m += '\''; m += this->key; m += '\''; m += ' '; }
+        if(this->key != FSM_KEY_NULL) { m += '\''; m += this->key; m += '\''; m += ' '; }
+        m += _F("CallOp; ");
+        if(this->disabled){
+          m += _F("CB Disabled");
+          // FSM_DEBUG_SERIAL.println(m.c_str());
+          FSM_DEBUG_SERIAL.println(m);
+          // Serial.print(">>>");
+          // Serial.println(m);
+        }
+      #endif
+    #endif
+    if(this->disabled){
+      return;
+    }
+    
+    // Update the reference value
+    if (this->getReference != nullptr) {
+      this->reference = this->getReference(val);
+      #ifdef FSM_DEBUG_SERIAL
+        #ifndef FSM_DEBUG_USE_BP
+          m += _F("DYN = ");
+        #endif
+      #endif
+    } else {
+      this->reference = this->childReference(val);
+    }
+    #ifdef FSM_DEBUG_SERIAL
+      #ifndef FSM_DEBUG_USE_BP
+        m += _F("Ref = ");
+        m += stateToString<T>(this->reference);
+        // Serial.print(">>>");
+        // Serial.println(m);
+        // DEBUG_JSON(m.c_str(), m.length());
+        FSM_DEBUG_SERIAL.println(m);
+        // delay(1);
+      #endif
+    #endif
+
+    this->callOperator(val, this->reference);
+  }
+
+  template <typename T, typename R> void ConditionalCallback<T, R>::operator()(const T& val, const T& ref) { this->callOperator(val, ref); }
+
+  template <typename T, typename R> void ConditionalCallback<T, R>::callOperator(const T& val, const T& ref) {
+    bool result = Conditional<T>::compare(this->comparator, val, ref);
+
+    if(result) this->executeCallback(val, ref);
+  }
+
+  template <typename T, typename R> void ConditionalCallback<T, R>::executeCallback(const T& val, const T& ref) {
+    bool _ = this->invert ? false : true;
+
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
+        String m = _F("CBEXEC (");
+        if(this->callbacktype >= CB_COMP) {
+          m += stateToString<bool>(_);
+        }
+        if(this->callbacktype >= CB_COMPVAL) {
+          m += ", "; m += stateToString<T>(val);
+        }
+        if(this->callbacktype >= CB_COMPVALREF) {
+          m += ", "; m += stateToString<T>(ref);
+        }
+        if(this->callbacktype >= CB_COMPVALREFARGS) {
+          m += ", args";
+        }
+        m += ')';
+        BP_JSON(m);
+      #else
+        String m = _F("CB Execution Args [");
+        if(this->callbacktype >= CB_COMP) {
+          m += _F("bool");
+        }
+        if(this->callbacktype >= CB_COMPVAL) {
+          m += _F(", val");
+        }
+        if(this->callbacktype >= CB_COMPVALREF) {
+          m += _F(", ref");
+        }
+        if(this->callbacktype >= CB_COMPVALREFARGS) {
+          m += _F(", args");
+        }
+        m += ']';
+        if(this->invert) m += _F(" (INV)");
+        if(this->callback != nullptr) {
+          m += _F(" @0x");
+          m += String((unsigned long)this->callback, HEX);
+        }
+        if(this->chainState != nullptr) {
+          m += _F(" Chain State '");
+          m += String(this->chainState->getKey());
+          m += _F("'");
+        }
+        // Serial.print(">>>");
+        // Serial.println(m);
+        // delay(1);
+        FSM_DEBUG_SERIAL.println(m);
+        // TODO: When the call stack gets too deep all hell breaks loose - @fixed by using a global static buffer
+      #endif
+    #endif
+
+    R result;
+
+    if(this->callback == nullptr) {
+      result = this->childCallback(_, val, ref);
+      if(this->chainState != nullptr) {
+        this->chainState->set(result);
+      }
+      return;
+    };
+    
+    // Cast void* cb fn pointer to appropriate type and call
+    switch(this->callbacktype) {
+      case CB_NONE:
+        // Called with no args
+        result = ((cb_none_t)this->callback)();
+        if(this->chainState != nullptr) {
+          this->chainState->set(result);
+        }
+        return;
+      case CB_COMP:
+        result = ((cb_comp_t)this->callback)(_);
+        if(this->chainState != nullptr) {
+          this->chainState->set(result);
+        }
+        return;
+      case CB_COMPVAL:
+        result = ((cb_compval_t)this->callback)(_, val);
+        if(this->chainState != nullptr) {
+          this->chainState->set(result);
+        }
+        return;
+      case CB_COMPVALREF:
+        result = ((cb_compvalref_t)this->callback)(_, val, ref);
+        if(this->chainState != nullptr) {
+          this->chainState->set(result);
+        }
+        return;
+      case CB_COMPVALREFARGS:
+        result = ((cb_compvalrefargs_t)this->callback)(_, val, ref, this->callbackArgs);
+        if(this->chainState != nullptr) {
+          this->chainState->set(result);
+        }
+        return;
+    }
+  }
+
+  template <typename T, typename R> void ConditionalCallback<T, R>::enable(const T& val) { this->disabled = false; this->executeCallback(val, this->reference); }
+
   // ======= R = void SPECIALIZATION ========
 
   template <typename T> ConditionalCallback<T>::~ConditionalCallback() {
     if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs;
   }
 
-  template <typename T> ConditionalCallback<T>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : key(key), comparator(cmp), reference(ref), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), invert(invert), getReference(getReference) {
+  template <typename T> ConditionalCallback<T>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : Conditional<T>(cmp, ref, invert), key(key), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), getReference(getReference) {
     #ifdef FSM_DEBUG_SERIAL
       #ifdef FSM_DEBUG_USE_BP
         BP_JSON();
@@ -147,7 +309,7 @@ namespace FSM {
         m += parseComparator(cmp);
         m += ' ';
         m += stateToString<T>(ref);
-        if(invert) m += _F(" (INV)");
+        if(this->invert) m += _F(" (INV)");
         if(getReference != nullptr) m += _F(" (DYN)");
         if(this->callback == nullptr) {
           m += _F(", CB None");
@@ -289,22 +451,8 @@ namespace FSM {
 
   template <typename T> void ConditionalCallback<T>::operator()(const T& val, const T& ref) { this->callOperator(val, ref); }
 
-  template <typename T> void ConditionalCallback<T>::setComparator(comparators_t cmp) {
-    #ifdef FSM_DEBUG_SERIAL
-      #ifdef FSM_DEBUG_USE_BP
-        BP_JSON("SETCMP" + String(parseComparator(cmp)));
-      #else
-        String m = _F("Comparator Change = ");
-        m += parseComparator(cmp);
-        // FSM_DEBUG_SERIAL.println(m.c_str());
-        FSM_DEBUG_SERIAL.println(m);
-      #endif
-    #endif
-    this->comparator = cmp;
-  }
-
   template <typename T> void ConditionalCallback<T>::callOperator(const T& val, const T& ref) {
-    bool result = ConditionalCallback<T>::compare(this->comparator, val, ref);
+    bool result = Conditional<T>::compare(this->comparator, val, ref);
 
     if(result) this->executeCallback(val, ref);
   }
@@ -344,7 +492,7 @@ namespace FSM {
           m += _F(", args");
         }
         m += ']';
-        if(invert) m += _F(" (INV)");
+        if(this->invert) m += _F(" (INV)");
         if(this->callback != nullptr) {
           m += _F(" @0x");
           m += String((unsigned long)this->callback, HEX);
@@ -383,8 +531,6 @@ namespace FSM {
     }
   }
 
-  template <typename T> void ConditionalCallback<T>::disable() { this->disabled = true; }
-  template <typename T> void ConditionalCallback<T>::enable() { this->disabled = false; }
   template <typename T> void ConditionalCallback<T>::enable(const T& val) { this->disabled = false; this->executeCallback(val, this->reference); }
 
 };

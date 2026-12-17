@@ -69,6 +69,24 @@ namespace FSM {
   template <typename T> class Conditional {
     public:
       static bool compare(comparators_t cmp, const T& val, const T& ref);
+
+      bool getInvert() const { return invert; }
+      void setInvert(const bool& val) { invert = val; }
+
+      void disable() { disabled = true; }
+      void enable() { disabled = false; }
+
+    protected:
+      Conditional() : comparator(CMP_NOP), reference(), invert(false), disabled(false) { }
+      Conditional(comparators_t cmp, const T& ref, bool invert = false)
+        : comparator(cmp), reference(ref), invert(invert), disabled(false) { }
+
+      void setComparator(comparators_t cmp) { comparator = cmp; }
+
+      comparators_t comparator;
+      T reference;
+      bool invert;
+      bool disabled;
   };
 
   template <typename T, typename R = void> class ConditionalCallback : public Conditional<T> {
@@ -129,10 +147,6 @@ namespace FSM {
       void operator()(const T& val);
       void operator()(const T& val, const T& ref);
 
-      static bool compare(comparators_t cmp, const T& val, const T& ref);
-
-      void disable();
-      void enable();
       void enable(const T& val);
 
       fsm_key_t getKey() const { return this->key; }
@@ -147,22 +161,12 @@ namespace FSM {
       detail::OwnedKey key;
 
       // FALLBACKS FOR FUNCPOINTERS
-      virtual void childCallback(bool comp, const T& val, const T& ref); // NOP
+      virtual R childCallback(bool comp, const T& val, const T& ref); // NOP
       virtual const T& childReference(const T& val); // NOP
 
       // PROPERTIES
 
-      void setComparator(comparators_t cmp);
-
-      comparators_t comparator;
-
       virtual void callOperator(const T& val, const T& ref);
-
-      T reference;
-
-      bool invert = false;
-
-      bool disabled = false;
 
       const void* callback;
       const CallbackArgs* callbackArgs = nullptr;
@@ -234,8 +238,6 @@ namespace FSM {
       void operator()(const T& val);
       void operator()(const T& val, const T& ref);
 
-      void disable();
-      void enable();
       void enable(const T& val);
 
       fsm_key_t getKey() const { return this->key; }
@@ -255,17 +257,7 @@ namespace FSM {
 
       // PROPERTIES
 
-      void setComparator(comparators_t cmp);
-
-      comparators_t comparator;
-
       virtual void callOperator(const T& val, const T& ref);
-
-      T reference;
-
-      bool invert = false;
-
-      bool disabled = false;
 
       const void* callback;
       const CallbackArgs* callbackArgs = nullptr;

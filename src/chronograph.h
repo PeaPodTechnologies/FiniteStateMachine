@@ -36,10 +36,6 @@ namespace FSM {
       fsm_timestamp_t getPhase() const { return phase; }
       void setPhase(const fsm_timestamp_t& val) { phase = val; }
 
-      bool getInvert() const { return invert; }
-      void setInvert(const bool& val) { invert = val; }
-
-      fsm_key_t getKey() const { return ConditionalCallback<fsm_timestamp_t>::getKey(); }
   };
 
   class FlagInterval : public IntervalCallback {
@@ -79,10 +75,6 @@ namespace FSM {
       fsm_timestamp_t getTimestamp() const { return refholder; }
       void setTimestamp(const fsm_timestamp_t& val) { refholder = val; }
 
-      fsm_key_t getKey() const { return ConditionalCallback<fsm_timestamp_t>::getKey(); }
-
-      bool getInvert() const { return invert; }
-      void setInvert(const bool& val) { invert = val; }
   };
 
   class FlagEvent : public ChronoEvent {
