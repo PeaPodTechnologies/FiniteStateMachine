@@ -8,6 +8,7 @@
 
 namespace FSM {
   class CallbackArgs;
+  template <typename T> class State;
 
   typedef enum {
     CMP_NOP = 0,
@@ -65,10 +66,119 @@ namespace FSM {
   // USE: CONDITION - COMPARISON OF VALUE <TYPE T> TO REFERENCE
   // IF TRUE: EXECUTION
 
+  template <typename T> class Conditional {
+    public:
+      static bool compare(comparators_t cmp, const T& val, const T& ref);
+  };
+
+  template <typename T, typename R = void> class ConditionalCallback : public Conditional<T> {
+    private:
+      State<R>* chainState;
+    public:
+      typedef const T& (* cb_getref_t)(const T&);
+      typedef R (* const cb_none_t)(void);
+      typedef R (* const cb_comp_t)(bool);
+      typedef R (* const cb_compval_t)(bool, const T&);
+      typedef R (* const cb_compvalref_t)(bool, const T&, const T&);
+      typedef R (* const cb_compvalrefargs_t)(bool, const T&, const T&, const CallbackArgs*);
+
+      ~ConditionalCallback();
+
+      /**
+       * @param cmp COMPARATOR
+       * @param ref REFERENCE VALUE <TYPE T>
+       * @param cb CALLBACK FUNCTION POINTER (CAST TO CONST VOID*)
+       * @param cbtype CALLBACK TYPE - dictates argument set, cb pointer recast
+       * REFERENCE UPDATOR (OPTIONAL)
+       **/
+      // const char* key, comparators_t cmp, const T& ref, bool invert, cb_getref_t getReference
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, State<R>* chainState = nullptr, const T&(* const getReference)(const T&) = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t  cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+
+      ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, State<R>* chainState = nullptr, const T&(* const getReference)(const T&) = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+
+      ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t  cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+
+      ConditionalCallback<T>& operator=(ConditionalCallback<T> const& other);
+
+      void operator()(const T& val);
+      void operator()(const T& val, const T& ref);
+
+      static bool compare(comparators_t cmp, const T& val, const T& ref);
+
+      void disable();
+      void enable();
+      void enable(const T& val);
+
+      fsm_key_t getKey() const { return this->key; }
+
+    protected:
+      // NO CALLBACK - ASSUMES childCallback is implemented
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, bool invert, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, bool invert, cb_getref_t getReference = nullptr);
+
+      detail::OwnedKey key;
+
+      // FALLBACKS FOR FUNCPOINTERS
+      virtual void childCallback(bool comp, const T& val, const T& ref); // NOP
+      virtual const T& childReference(const T& val); // NOP
+
+      // PROPERTIES
+
+      void setComparator(comparators_t cmp);
+
+      comparators_t comparator;
+
+      virtual void callOperator(const T& val, const T& ref);
+
+      T reference;
+
+      bool invert = false;
+
+      bool disabled = false;
+
+      const void* callback;
+      const CallbackArgs* callbackArgs = nullptr;
+      const bool ownsCallbackArgs = false;
+
+      const callback_type_t callbacktype;
+
+      const cb_getref_t getReference = nullptr;
+
+      void executeCallback(const T& val, const T& ref);
+  };
+
   /**
    * @param T type of the two values to be compared
   */
-  template <typename T> class ConditionalCallback {
+  template <typename T> class ConditionalCallback<T, void> : public Conditional<T> {
     public:
       typedef const T& (* cb_getref_t)(const T&);
       typedef void (* const cb_none_t)(void);
@@ -123,8 +233,6 @@ namespace FSM {
 
       void operator()(const T& val);
       void operator()(const T& val, const T& ref);
-
-      static bool compare(comparators_t cmp, const T& val, const T& ref);
 
       void disable();
       void enable();

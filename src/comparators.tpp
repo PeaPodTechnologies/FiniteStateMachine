@@ -21,12 +21,126 @@
 
 namespace FSM {
 
-  template <typename T> ConditionalCallback<T>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : key(key), comparator(cmp), reference(ref), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), invert(invert), getReference(getReference) {
+  template <typename T, typename R> ConditionalCallback<T, R>::~ConditionalCallback() {
+    if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs;
+  }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : key(key), comparator(cmp), reference(ref), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), invert(invert), chainState(chainState), getReference(getReference) {
     #ifdef FSM_DEBUG_SERIAL
       #ifdef FSM_DEBUG_USE_BP
         BP_JSON();
       #else
         String m = _F("New Callback ");
+        // if(this->key.length() > 0) { m += '\''; m += this->key; m += '\''; } else { m += 'X'; }
+        if(this->key != FSM_KEY_NULL) { m += '\''; m += this->key; m += '\''; } else { m += 'X'; }
+        m += ' ';
+        m += parseComparator(cmp);
+        m += ' ';
+        m += stateToString<T>(ref);
+        if(invert) m += _F(" (INV)");
+        if(getReference != nullptr) m += _F(" (DYN)");
+        if(this->callback == nullptr) {
+          m += _F(", CB None");
+        } else {
+          m += _F(", CB Args [");
+          if(this->callbacktype >= CB_COMP) {
+            m += _F("bool");
+          }
+          if(this->callbacktype >= CB_COMPVAL) {
+            m += _F(", val");
+          }
+          if(this->callbacktype >= CB_COMPVALREF) {
+            m += _F(", ref");
+          }
+          if(this->callbacktype >= CB_COMPVALREFARGS) {
+            m += _F(", args");
+          }
+          m+= _F("] @0x");
+          m += String((unsigned long)this->callback, HEX);
+        }
+        if(this->chainState != nullptr) {
+          m += _F(", Chain State '");
+          m += this->chainState->getKey();
+          m += _F("'");
+        }
+        // DEBUG_JSON(m.c_str(), m.length());
+        FSM_DEBUG_SERIAL.println(m);
+      #endif
+    #endif
+  }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_NONE, invert, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMP, invert, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMPVAL, invert, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMPVALREF, invert, chainState, getReference) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R>* chainState, cb_getref_t getReference, bool ownsCallbackArgs) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMPVALREFARGS, invert, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, cb, CB_COMPVALREFARGS, invert, chainState, getReference, &callbackArgs, false) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, bool invert, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, nullptr, CB_COMP, invert, nullptr, getReference) { }
+
+  // WITH KEYS WITHOUT INVERT
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R>* chainState, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : ConditionalCallback<T, R>(key, cmp, ref, cb, cbtype, false, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_NONE, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMP, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMPVAL, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMPVALREF, chainState, getReference) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState, cb_getref_t getReference, bool ownsCallbackArgs) : ConditionalCallback<T, R>(key, cmp, ref, (const void*)cb, CB_COMPVALREFARGS, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, cb, &callbackArgs, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_getref_t getReference) : ConditionalCallback<T, R>(key, cmp, ref, nullptr, CB_COMP, false, nullptr, getReference) { }
+
+  // WITHOUT KEYS WITH INVERT
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : ConditionalCallback<T, R>(FSM_KEY_NULL, cmp, ref, cb, cbtype, invert, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_NONE, invert, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMP, invert, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMPVAL, invert, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t cb, bool invert, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMPVALREF, invert, chainState, getReference) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R>* chainState, cb_getref_t getReference, bool ownsCallbackArgs) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMPVALREFARGS, invert, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, cb, invert, &callbackArgs, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, bool invert, cb_getref_t getReference) : ConditionalCallback<T, R>(FSM_KEY_NULL, cmp, ref, nullptr, CB_COMP, invert, nullptr, getReference) { }
+
+  // WITHOUT KEYS WITHOUT INVERT
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R>* chainState, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : ConditionalCallback<T, R>(FSM_KEY_NULL, cmp, ref, cb, cbtype, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_NONE, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMP, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMPVAL, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMPVALREF, chainState, getReference) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState, cb_getref_t getReference, bool ownsCallbackArgs) : ConditionalCallback<T, R>(cmp, ref, (const void*)cb, CB_COMPVALREFARGS, chainState, getReference, callbackArgs, ownsCallbackArgs) { }
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R>* chainState, cb_getref_t getReference) : ConditionalCallback<T, R>(cmp, ref, cb, &callbackArgs, chainState, getReference) { }
+
+  template <typename T, typename R> ConditionalCallback<T, R>::ConditionalCallback(comparators_t cmp, const T& ref, cb_getref_t getReference) : ConditionalCallback<T, R>(FSM_KEY_NULL, cmp, ref, nullptr, CB_COMP, false, nullptr, getReference) { }
+
+  // ======= R = void SPECIALIZATION ========
+
+  template <typename T> ConditionalCallback<T>::~ConditionalCallback() {
+    if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs;
+  }
+
+  template <typename T> ConditionalCallback<T>::ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, cb_getref_t getReference, const CallbackArgs* callbackArgs, bool ownsCallbackArgs) : key(key), comparator(cmp), reference(ref), callback(cb), callbackArgs(callbackArgs), ownsCallbackArgs(ownsCallbackArgs), callbacktype(cbtype), invert(invert), getReference(getReference) {
+    #ifdef FSM_DEBUG_SERIAL
+      #ifdef FSM_DEBUG_USE_BP
+        BP_JSON();
+      #else
+        String m = _F("New Callback (R void)");
         // if(this->key.length() > 0) { m += '\''; m += this->key; m += '\''; } else { m += 'X'; }
         if(this->key != FSM_KEY_NULL) { m += '\''; m += this->key; m += '\''; } else { m += 'X'; }
         m += ' ';

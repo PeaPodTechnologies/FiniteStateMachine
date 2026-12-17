@@ -7,15 +7,11 @@
 
 using namespace FSM;
 
-template <> ConditionalCallback<bool>::~ConditionalCallback() { if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs; }
-template <> ConditionalCallback<Number>::~ConditionalCallback() { if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs; }
-template <> ConditionalCallback<fsm_timestamp_t>::~ConditionalCallback() { if(this->ownsCallbackArgs && this->callbackArgs != nullptr) delete this->callbackArgs; }
-
 template <> String FSM::stateToString<bool>(const bool& val) { return val ? _F("true") : _F("false"); }
 template <> String FSM::stateToString<Number>(const Number& val) { return val.toString(); }
 template <> String FSM::stateToString<fsm_timestamp_t>(const fsm_timestamp_t& val) { return timestampToString(val); }
 
-template <> bool ConditionalCallback<bool>::compare(comparators_t cmp, const bool& val, const bool& ref) {
+template <> bool Conditional<bool>::compare(comparators_t cmp, const bool& val, const bool& ref) {
   bool result = false;
   char ival = (val ? 1 : 0);
   char iref = (ref ? 1 : 0);
@@ -72,7 +68,7 @@ template <> bool ConditionalCallback<bool>::compare(comparators_t cmp, const boo
   return result;
 }
 
-template <> bool ConditionalCallback<Number>::compare(comparators_t cmp, const Number& val, const Number& ref) {
+template <> bool Conditional<Number>::compare(comparators_t cmp, const Number& val, const Number& ref) {
   if(ref.isNaN()) {
     return true;
   }
@@ -126,7 +122,7 @@ template <> bool ConditionalCallback<Number>::compare(comparators_t cmp, const N
   return result;
 }
 
-template <> bool ConditionalCallback<fsm_timestamp_t>::compare(comparators_t cmp, const fsm_timestamp_t& val, const fsm_timestamp_t& ref) {
+template <> bool Conditional<fsm_timestamp_t>::compare(comparators_t cmp, const fsm_timestamp_t& val, const fsm_timestamp_t& ref) {
   bool result = false;
   switch(cmp) {
     case CMP_EQU:
