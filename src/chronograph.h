@@ -36,11 +36,11 @@ namespace FSM {
     protected:
       const fsm_timestamp_t& childReference(const fsm_timestamp_t& val) override;
     public:
-      IntervalCallback(const fsm_timestamp_t& delta, const void* cb, callback_type_t cbtype, bool invert = false, State<R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
-      IntervalCallback(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, const void* cb, callback_type_t cbtype, bool invert = false, State<R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      IntervalCallback(const fsm_timestamp_t& delta, const void* cb, callback_type_t cbtype, bool invert = false, State<R, R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      IntervalCallback(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, const void* cb, callback_type_t cbtype, bool invert = false, State<R, R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
 
-      IntervalCallback(fsm_key_t key, const fsm_timestamp_t& delta, const void* cb, callback_type_t cbtype, bool invert = false, State<R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
-      IntervalCallback(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, const void* cb, callback_type_t cbtype, bool invert = false, State<R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      IntervalCallback(fsm_key_t key, const fsm_timestamp_t& delta, const void* cb, callback_type_t cbtype, bool invert = false, State<R, R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      IntervalCallback(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, const void* cb, callback_type_t cbtype, bool invert = false, State<R, R>* chainState = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
 
   };
 
@@ -78,8 +78,8 @@ namespace FSM {
 
       fsm_timestamp_t refholder;
     protected:
-      ChronoEvent(const fsm_timestamp_t& timestamp, bool invert, State<R>* chainState = nullptr);
-      ChronoEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, bool invert, State<R>* chainState = nullptr);
+      ChronoEvent(const fsm_timestamp_t& timestamp, bool invert, State<R, R>* chainState = nullptr);
+      ChronoEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, bool invert, State<R, R>* chainState = nullptr);
 
       void callOperator(const fsm_timestamp_t& val, const fsm_timestamp_t& ref) override;
 
@@ -87,10 +87,10 @@ namespace FSM {
         return refholder;
       }
     public:
-      ChronoEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      ChronoEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      ChronoEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, bool invert = false, bool ownsCallbackArgs = false);
-      ChronoEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, bool invert = false, bool ownsCallbackArgs = false);
+      ChronoEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      ChronoEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      ChronoEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R, R>* chainState = nullptr, bool invert = false, bool ownsCallbackArgs = false);
+      ChronoEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R, R>* chainState = nullptr, bool invert = false, bool ownsCallbackArgs = false);
 
       fsm_timestamp_t getTimestamp() const { return refholder; }
       void setTimestamp(const fsm_timestamp_t& val) { refholder = val; }
@@ -160,34 +160,34 @@ namespace FSM {
         State<fsm_timestamp_t>::removeConditional(conditional);
       }
 
-      ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R>* chainState = nullptr);
+      ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
 
       ChronoEvent<void>* addEventFlag(const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
       ChronoEvent<void>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
       ConditionalCallback<fsm_timestamp_t>* addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
       ConditionalCallback<fsm_timestamp_t>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
 
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, bool invert, bool ownsCallbackArgs, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
 
       IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
       IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
@@ -199,8 +199,8 @@ namespace FSM {
       IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
       IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
 
-      IntervalCallback<R>* addTwentyFourTimeout(const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
-      IntervalCallback<R>* addTwentyFourTimeout(fsm_key_t key, const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R>* chainState = nullptr);
+      IntervalCallback<R>* addTwentyFourTimeout(const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
+      IntervalCallback<R>* addTwentyFourTimeout(fsm_key_t key, const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
 
       // EXPOSE SOME PUBLIC BASE CLASS MEMBERS
 

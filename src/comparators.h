@@ -8,7 +8,7 @@
 
 namespace FSM {
   class CallbackArgs;
-  template <typename T> class State;
+  template <typename T, typename R> class State;
 
   typedef enum {
     CMP_NOP = 0,
@@ -91,7 +91,7 @@ namespace FSM {
 
   template <typename T, typename R = void> class ConditionalCallback : public Conditional<T> {
     private:
-      State<R>* chainState;
+      State<R, R>* chainState;
     public:
       typedef const T& (* cb_getref_t)(const T&);
       typedef R (* const cb_none_t)(void);
@@ -110,37 +110,37 @@ namespace FSM {
        * REFERENCE UPDATOR (OPTIONAL)
        **/
       // const char* key, comparators_t cmp, const T& ref, bool invert, cb_getref_t getReference
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, State<R>* chainState = nullptr, const T&(* const getReference)(const T&) = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, State<R, R>* chainState = nullptr, const T&(* const getReference)(const T&) = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
 
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t  cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalref_t  cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(fsm_key_t key, comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
 
-      ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, State<R>* chainState = nullptr, const T&(* const getReference)(const T&) = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, State<R, R>* chainState = nullptr, const T&(* const getReference)(const T&) = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t cb, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs* callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
 
-      ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t  cb, bool invert, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
-      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, const void* cb, callback_type_t cbtype, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, const CallbackArgs* callbackArgs = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_none_t cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_comp_t cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compval_t cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalref_t  cb, bool invert, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs* callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr, bool ownsCallbackArgs = false);
+      ConditionalCallback(comparators_t cmp, const T& ref, cb_compvalrefargs_t cb, bool invert, const CallbackArgs& callbackArgs, State<R, R>* chainState = nullptr, cb_getref_t getReference = nullptr);
 
       ConditionalCallback<T>& operator=(ConditionalCallback<T> const& other);
 
