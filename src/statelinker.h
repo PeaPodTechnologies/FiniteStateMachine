@@ -3,9 +3,9 @@
 
 // Class Forwarrd-Declarations (for <state.h>)
 namespace FSM {
-  template <typename T> class FlagSetCondition;
-  class LatchingFlagSet;
-  class BangBangFlagSet;
+  template <typename T, typename R> class FlagSetCondition;
+  template <typename R> class LatchingFlagSet;
+  template <typename R> class BangBangFlagSet;
 };
 
 #include <state.h>
@@ -14,20 +14,20 @@ namespace FSM {
 
 namespace FSM {
 
-  template <typename T> class FlagSetCondition : public ConditionalCallback<T> {
+  template <typename T, typename R = void> class FlagSetCondition : public ConditionalCallback<T> {
     protected:
-      Flag* const flag;
+      Flag<R>* const flag;
 
       void childCallback(bool comp, const T& val, const T& ref) override;
       
     public:
-      FlagSetCondition(comparators_t cmp, const T& ref, Flag* flag, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
-      FlagSetCondition(comparators_t cmp, const T& ref, Flag* flag, bool invert, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
-      FlagSetCondition(fsm_key_t key, comparators_t cmp, const T& ref, Flag* flag, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
-      FlagSetCondition(fsm_key_t key, comparators_t cmp, const T& ref, Flag* flag, bool invert, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
+      FlagSetCondition(comparators_t cmp, const T& ref, Flag<R>* flag, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
+      FlagSetCondition(comparators_t cmp, const T& ref, Flag<R>* flag, bool invert, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
+      FlagSetCondition(fsm_key_t key, comparators_t cmp, const T& ref, Flag<R>* flag, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
+      FlagSetCondition(fsm_key_t key, comparators_t cmp, const T& ref, Flag<R>* flag, bool invert, typename ConditionalCallback<T>::cb_getref_t getReference = nullptr);
   };
 
-  class BangBangFlagSet : public FlagSetCondition<Number> {
+  template <typename R = void> class BangBangFlagSet : public FlagSetCondition<Number, R> {
     private:
       bool state = false;
 
@@ -41,12 +41,12 @@ namespace FSM {
       void childCallback(bool comp, const Number& val, const Number& ref) override;
       const Number& childReference(const Number& val) override;
     public:
-      BangBangFlagSet(const Number& lo, const Number& hi, Flag* flag);
-      BangBangFlagSet(fsm_key_t key, const Number& lo, const Number& hi, Flag* flag);
+      BangBangFlagSet(const Number& lo, const Number& hi, Flag<R>* flag);
+      BangBangFlagSet(fsm_key_t key, const Number& lo, const Number& hi, Flag<R>* flag);
   };
 
   // Mostly useless
-  class LatchingFlagSet : public FlagSetCondition<bool> {
+  template <typename R = void> class LatchingFlagSet : public FlagSetCondition<bool, R> {
     private:
       bool state = true;
 
@@ -57,8 +57,8 @@ namespace FSM {
       void childCallback(bool comp, const bool& val, const bool& ref) override;
       const bool& childReference(const bool& val) override;
     public:
-      explicit LatchingFlagSet(Flag* flag, bool invert = false);
-      LatchingFlagSet(fsm_key_t key, Flag* flag, bool invert = false);
+      explicit LatchingFlagSet(Flag<R>* flag, bool invert = false);
+      LatchingFlagSet(fsm_key_t key, Flag<R>* flag, bool invert = false);
   };
 
   // template <typename T> class OneShotFlagReset : public FlagSetCondition<T> {

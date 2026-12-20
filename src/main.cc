@@ -48,19 +48,20 @@ using namespace FSM;
 // #define DELAY_PHOTO_FLASH   // 
 // #define PERIOD_LIGHTING
 
-Variable* cycle;
+Variable<void>* cycle;
 void logCycle(bool _, const Number& cycle);
 // void logDisco(bool _, const bool& on);
 
 // void timerControlLights(bool on, const fsm_timestamp_t& timestamp);
 #ifdef ENABLE_LIGHTING
-Flag* lighting; void controlLights(bool _, const bool& lights);
+Flag<void>* lighting; void controlLights(bool _, const bool& lights);
 #endif
 #ifdef ENABLE_WATERING
-Flag* watering; void controlWatering(bool _, const bool& watering);
+Flag<void>* watering; void controlWatering(bool _, const bool& watering);
 #endif
 #ifdef ENABLE_BLINK
-Flag* disco; void controlDisco(bool _, const bool& __); void scrollDisco(bool _, const fsm_timestamp_t& __);
+Flag<bool>* disco; bool controlDisco(bool _, const bool& __); void scrollDisco(bool _, const fsm_timestamp_t& __);
+Flag<bool>* error_disco;
 #endif
 
 void setup() {
@@ -82,11 +83,11 @@ void setup() {
   // pinMode(PIN_DISCO_BUTTON, INPUT);
 
   // Construct States
-  cycle = new Variable(Number(0, false, false), "Cycle");
+  cycle = new Variable<void>(Number(0, false, false), "Cycle");
   cycle->addCallback(logCycle);
 
   #ifdef ENABLE_LIGHTING
-  lighting = new Flag(false, "Light");
+  lighting = new Flag<void>(false, "Light");
   lighting->addLatchingConditional(true, false, controlLights);
 
   // Timer Flag Event - Lighting ON (No-Invert)
@@ -97,7 +98,7 @@ void setup() {
   #endif
 
   #ifdef ENABLE_WATERING
-  watering = new Flag(false, "Water");
+  watering = new Flag<void>(false, "Water");
   watering->addLatchingConditional(true, false, controlWatering);
 
   // Timer Flag Interval - Watering ON (No-Invert)
@@ -108,8 +109,9 @@ void setup() {
   #endif
 
   #ifdef ENABLE_BLINK
-  disco = new Flag(true, "Disco");
-  disco->addLatchingConditional(true, false, &controlDisco);
+  disco = new Flag<bool>(true, "Disco");
+  error_disco = new Flag<bool>(false, "Disco Error");
+  disco->addLatchingConditional(true, false, &controlDisco, error_disco);
 
   // Disco Scroller Callback - passes interval timestamp
   // discoScroller = s
@@ -212,7 +214,7 @@ void controlWatering(bool _, const bool& watering) {
 #endif
 
 #ifdef ENABLE_BLINK
-void controlDisco(bool _, const bool& disco) {
+bool controlDisco(bool _, const bool& disco) {
   String m = _F("==== [ Disco: ");
   m += disco ? _F("ON") : _F("OFF");
   m += _F(" ] ====");
@@ -226,6 +228,7 @@ void controlDisco(bool _, const bool& disco) {
   //   // Enable and retrigger
   //   lighting->resume();
   // }
+  return false;
 }
 
 void scrollDisco(bool _, const fsm_timestamp_t& __) {

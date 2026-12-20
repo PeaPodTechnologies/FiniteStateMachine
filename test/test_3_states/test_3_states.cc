@@ -3,62 +3,172 @@
 
 #include <state.h>
 
-#define REF_TEMPERATURE_MAX 25
+using namespace FSM;
 
-Variable temperature = Variable(23.4);
+namespace {
+  int tooHotCount = 0;
+  bool tooHotLastComp = false;
+  Number tooHotLastValue = Number(0);
 
-Variable timestamp = Variable((unsigned long)millis());
+  int chainCallbackCount = 0;
+  bool chainLastComp = false;
+  Number chainLastInput = Number(0);
 
-Variable delta = Variable((unsigned long)0);
+  int multiChainSourceCount = 0;
+  Number multiChainSourceLastInput = Number(0);
+  int multiChainLevel2Count = 0;
+  int multiChainLevel3Count = 0;
+  int multiChainTerminalCount = 0;
 
-Flag fan = Flag(false);
+  void resetCounters() {
+    tooHotCount = 0;
+    tooHotLastComp = false;
+    tooHotLastValue = Number(0);
 
-void turnOnFan(void) {
-  fan.set(true);
+    chainCallbackCount = 0;
+    chainLastComp = false;
+    chainLastInput = Number(0);
+
+    multiChainSourceCount = 0;
+    multiChainSourceLastInput = Number(0);
+    multiChainLevel2Count = 0;
+    multiChainLevel3Count = 0;
+    multiChainTerminalCount = 0;
+  }
+
+  void onTooHot(bool comp, const Number& value) {
+    tooHotCount++;
+    tooHotLastComp = comp;
+    tooHotLastValue = value;
+  }
+
+  Number computeChainValue(bool comp, const Number& value) {
+    chainCallbackCount++;
+    chainLastComp = comp;
+    chainLastInput = value;
+    return value + Number(1);
+  }
+
+  bool sourceNumberToBool(bool comp, const Number& value) {
+    (void)comp;
+    multiChainSourceCount++;
+    multiChainSourceLastInput = value;
+    return value > Number(10);
+  }
+
+  bool chainBoolLevel2(bool comp, const bool& value) {
+    (void)comp;
+    multiChainLevel2Count++;
+    return value;
+  }
+
+  bool chainBoolLevel3(bool comp, const bool& value) {
+    (void)comp;
+    multiChainLevel3Count++;
+    return value;
+  }
+
+  bool chainTerminal(bool comp, const bool& value) {
+    (void)comp;
+    (void)value;
+    multiChainTerminalCount++;
+    return true;
+  }
 }
 
-void turnOffFan(void) {
+void test_state_set_get_number(void) {
+  Variable<void> temperature(Number(21));
+  TEST_ASSERT_EQUAL_FLOAT(21.0, (double)temperature.get());
 
+  temperature.set(Number(26));
+  TEST_ASSERT_EQUAL_FLOAT(26.0, (double)temperature.get());
 }
 
-void setDelta(bool comp, unsigned long current, unsigned long last) {
-  current
+void test_state_conditional_callback_invocation(void) {
+  resetCounters();
+
+  Variable<void> temperature(Number(20), "temperature");
+  temperature.addConditional(CMP_GTR, Number(25), &onTooHot);
+
+  temperature.set(Number(24));
+  TEST_ASSERT_EQUAL(0, tooHotCount);
+
+  temperature.set(Number(26));
+  TEST_ASSERT_EQUAL(1, tooHotCount);
+  TEST_ASSERT_TRUE(tooHotLastComp);
+  TEST_ASSERT_EQUAL_FLOAT(26.0, (double)tooHotLastValue);
+
+  temperature.set(Number(31));
+  TEST_ASSERT_EQUAL(2, tooHotCount);
+  TEST_ASSERT_EQUAL_FLOAT(31.0, (double)tooHotLastValue);
 }
 
-void resetDelta(bool comp, unsigned long current, unsigned long last) {
+void test_state_conditional_chaining(void) {
+  resetCounters();
 
+  Variable<Number> source(Number(0), "source");
+  Variable<Number> chained(Number(0), "chained");
+
+  source.addConditional(CMP_GTR, Number(10), &computeChainValue, &chained);
+
+  source.set(Number(8));
+  TEST_ASSERT_EQUAL(0, chainCallbackCount);
+  TEST_ASSERT_EQUAL_FLOAT(0.0, (double)chained.get());
+
+  source.set(Number(12));
+  TEST_ASSERT_EQUAL(1, chainCallbackCount);
+  TEST_ASSERT_TRUE(chainLastComp);
+  TEST_ASSERT_EQUAL_FLOAT(12.0, (double)chainLastInput);
+  TEST_ASSERT_EQUAL_FLOAT(13.0, (double)chained.get());
+
+  source.set(Number(15));
+  TEST_ASSERT_EQUAL(2, chainCallbackCount);
+  TEST_ASSERT_EQUAL_FLOAT(16.0, (double)chained.get());
+}
+
+void test_state_multichain_bool_result_propagation(void) {
+  resetCounters();
+
+  Variable<bool> source(Number(0), "source_to_bool");
+  Flag<bool> level1(false, "level1");
+  Flag<bool> level2(false, "level2");
+  Flag<bool> level3(false, "level3");
+
+  source.addConditional(CMP_GTR, Number(5), &sourceNumberToBool, &level1);
+  level1.addConditional(CMP_EQU, true, &chainBoolLevel2, &level2);
+  level2.addConditional(CMP_EQU, true, &chainBoolLevel3, &level3);
+  level3.addConditional(CMP_EQU, true, &chainTerminal);
+
+  source.set(Number(6));
+  TEST_ASSERT_EQUAL(1, multiChainSourceCount);
+  TEST_ASSERT_EQUAL_FLOAT(6.0, (double)multiChainSourceLastInput);
+  TEST_ASSERT_FALSE(level1.get());
+  TEST_ASSERT_FALSE(level2.get());
+  TEST_ASSERT_FALSE(level3.get());
+  TEST_ASSERT_EQUAL(0, multiChainLevel2Count);
+  TEST_ASSERT_EQUAL(0, multiChainLevel3Count);
+  TEST_ASSERT_EQUAL(0, multiChainTerminalCount);
+
+  source.set(Number(12));
+  TEST_ASSERT_EQUAL(2, multiChainSourceCount);
+  TEST_ASSERT_EQUAL_FLOAT(12.0, (double)multiChainSourceLastInput);
+  TEST_ASSERT_TRUE(level1.get());
+  TEST_ASSERT_TRUE(level2.get());
+  TEST_ASSERT_TRUE(level3.get());
+  TEST_ASSERT_EQUAL(1, multiChainLevel2Count);
+  TEST_ASSERT_EQUAL(1, multiChainLevel3Count);
+  TEST_ASSERT_EQUAL(1, multiChainTerminalCount);
 }
 
 void setup() {
   delay(2000);
 
   UNITY_BEGIN();
-  RUN_TEST(test_led_builtin_pin_number);
-
-  // Add a conditional callback to Temperature
-  // Every time value is set, a condition is checked
-  // The condition is a comparison between the value and a reference value
-  // If the condition evaluates to true, the callback is called
-  // We set one-shot to true, so the condition is only checked when it hasn't evaluated to true before
-  temperature.addConditional(CMP_GTR, REF_TEMPERATURE_MAX, &turnOnFan, true);
-
-  // Dynamic Ref: Ref is updated from millis() every time, and
-  // Not One-Shot: comparison is performed every time
-  // When timestamp is greater than 
-  timestamp.addConditional(CMP_GTR, (unsigned long)0, &setDelta, &timestamp.get);
-  temperature.addConditional(CMP_LEQ, (unsigned long)0, &resetDelta, &timestamp.get);
-
-  pinMode(LED_BUILTIN, OUTPUT);
+  RUN_TEST(test_state_set_get_number);
+  RUN_TEST(test_state_conditional_callback_invocation);
+  RUN_TEST(test_state_conditional_chaining);
+  RUN_TEST(test_state_multichain_bool_result_propagation);
+  UNITY_END();
 }
 
-void loop() {
-
-  timestamp.set
-
-  
-
-  // Read temperature sensor
-  temperature.set(23.5);
-  temperature.set(24.5);
-  temperature.set(25.5);
-}
+void loop() {}

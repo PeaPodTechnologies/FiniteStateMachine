@@ -426,6 +426,210 @@ namespace FSM {
 
   template <typename T> void ConditionalCallback<T>::enable(const T& val) { this->disabled = false; this->executeCallback(val, this->reference); }
 
+  namespace detail {
+    template <typename R> struct CallbackReturnDefault {
+      static R value() { return R(); }
+    };
+
+    template <> struct CallbackReturnDefault<void> {
+      static void value() { }
+    };
+
+    template <typename R> struct BangBangInvoke {
+      static R call(callback_type_t type, const void* fn, bool comp, const Number& val, const Number& ref, const CallbackArgs* callbackArgs) {
+        switch(type) {
+          case CB_NONE:
+            return ((typename ConditionalCallback<Number, R>::cb_none_t)fn)();
+          case CB_COMP:
+            return ((typename ConditionalCallback<Number, R>::cb_comp_t)fn)(comp);
+          case CB_COMPVAL:
+            return ((typename ConditionalCallback<Number, R>::cb_compval_t)fn)(comp, val);
+          case CB_COMPVALREF:
+            return ((typename ConditionalCallback<Number, R>::cb_compvalref_t)fn)(comp, val, ref);
+          case CB_COMPVALREFARGS:
+            return ((typename ConditionalCallback<Number, R>::cb_compvalrefargs_t)fn)(comp, val, ref, callbackArgs);
+        }
+        return CallbackReturnDefault<R>::value();
+      }
+    };
+
+    template <> struct BangBangInvoke<void> {
+      static void call(callback_type_t type, const void* fn, bool comp, const Number& val, const Number& ref, const CallbackArgs* callbackArgs) {
+        switch(type) {
+          case CB_NONE:
+            ((typename ConditionalCallback<Number>::cb_none_t)fn)();
+            break;
+          case CB_COMP:
+            ((typename ConditionalCallback<Number>::cb_comp_t)fn)(comp);
+            break;
+          case CB_COMPVAL:
+            ((typename ConditionalCallback<Number>::cb_compval_t)fn)(comp, val);
+            break;
+          case CB_COMPVALREF:
+            ((typename ConditionalCallback<Number>::cb_compvalref_t)fn)(comp, val, ref);
+            break;
+          case CB_COMPVALREFARGS:
+            ((typename ConditionalCallback<Number>::cb_compvalrefargs_t)fn)(comp, val, ref, callbackArgs);
+            break;
+        }
+      }
+    };
+
+    template <typename R> struct LatchingInvoke {
+      static R call(callback_type_t type, const void* fn, bool comp, const bool& val, const bool& ref, const CallbackArgs* callbackArgs) {
+        switch(type) {
+          case CB_NONE:
+            return ((typename ConditionalCallback<bool, R>::cb_none_t)fn)();
+          case CB_COMP:
+            return ((typename ConditionalCallback<bool, R>::cb_comp_t)fn)(comp);
+          case CB_COMPVAL:
+            return ((typename ConditionalCallback<bool, R>::cb_compval_t)fn)(comp, val);
+          case CB_COMPVALREF:
+            return ((typename ConditionalCallback<bool, R>::cb_compvalref_t)fn)(comp, val, ref);
+          case CB_COMPVALREFARGS:
+            return ((typename ConditionalCallback<bool, R>::cb_compvalrefargs_t)fn)(comp, val, ref, callbackArgs);
+        }
+        return CallbackReturnDefault<R>::value();
+      }
+    };
+
+    template <> struct LatchingInvoke<void> {
+      static void call(callback_type_t type, const void* fn, bool comp, const bool& val, const bool& ref, const CallbackArgs* callbackArgs) {
+        switch(type) {
+          case CB_NONE:
+            ((typename ConditionalCallback<bool>::cb_none_t)fn)();
+            break;
+          case CB_COMP:
+            ((typename ConditionalCallback<bool>::cb_comp_t)fn)(comp);
+            break;
+          case CB_COMPVAL:
+            ((typename ConditionalCallback<bool>::cb_compval_t)fn)(comp, val);
+            break;
+          case CB_COMPVALREF:
+            ((typename ConditionalCallback<bool>::cb_compvalref_t)fn)(comp, val, ref);
+            break;
+          case CB_COMPVALREFARGS:
+            ((typename ConditionalCallback<bool>::cb_compvalrefargs_t)fn)(comp, val, ref, callbackArgs);
+            break;
+        }
+      }
+    };
+  }
+
+  template <typename R> BangBangConditional<R>::BangBangConditional(const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype)
+    : state(false), triggered(false), low(Number::minimum(lo, hi)), high(Number::maximum(lo, hi)), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<Number, R>(CMP_LES, low, nullptr, cbtype, (double)hi < (double)lo) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype, State<R, R>* chainState)
+    : state(false), triggered(false), low(Number::minimum(lo, hi)), high(Number::maximum(lo, hi)), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<Number, R>(CMP_LES, low, (double)hi < (double)lo, nullptr, cbtype, chainState) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(const Number& lo, const Number& hi, cb_none_t rising, cb_none_t falling)
+    : BangBangConditional(lo, hi, (const void*)rising, (const void*)falling, CB_NONE) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(const Number& lo, const Number& hi, cb_none_t cb)
+    : BangBangConditional(lo, hi, (const void*)cb, (const void*)cb, CB_NONE) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype)
+    : BangBangConditional(lo, hi, (const void*)cb, (const void*)cb, cbtype) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype, State<R, R>* chainState)
+    : BangBangConditional(lo, hi, (const void*)cb, (const void*)cb, cbtype, chainState) { }
+
+  template <typename R> BangBangConditional<R>::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype)
+    : state(false), triggered(false), low(Number::minimum(lo, hi)), high(Number::maximum(lo, hi)), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<Number, R>(key, CMP_LES, low, nullptr, cbtype) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype, State<R, R>* chainState)
+    : state(false), triggered(false), low(Number::minimum(lo, hi)), high(Number::maximum(lo, hi)), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<Number, R>(key, CMP_LES, low, nullptr, cbtype, chainState, nullptr, nullptr, false) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, cb_none_t rising, cb_none_t falling)
+    : BangBangConditional(key, lo, hi, (const void*)rising, (const void*)falling, CB_NONE) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, cb_none_t cb)
+    : BangBangConditional(key, lo, hi, (const void*)cb, (const void*)cb, CB_NONE) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype)
+    : BangBangConditional(key, lo, hi, (const void*)cb, (const void*)cb, cbtype) { }
+  template <typename R> BangBangConditional<R>::BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype, State<R, R>* chainState)
+    : BangBangConditional(key, lo, hi, (const void*)cb, (const void*)cb, cbtype, chainState) { }
+
+  template <typename R> R BangBangConditional<R>::childCallback(bool comp, const Number& val, const Number& ref) {
+    this->state = (ref == this->high);
+    const void* fn = this->state ? this->rising : this->falling;
+    bool out = !(this->invert ^ this->state);
+    if(fn == nullptr) return detail::CallbackReturnDefault<R>::value();
+    return detail::BangBangInvoke<R>::call(this->callbacktype, fn, out, val, ref, this->callbackArgs);
+  }
+
+  template <typename R> const Number& BangBangConditional<R>::childReference(const Number& val) {
+    if(this->state && val <= this->low) {
+      this->setComparator(CMP_LES);
+      this->triggered = false;
+      this->state = false;
+    } else if(!this->state && val >= this->high) {
+      this->setComparator(CMP_GTR);
+      this->triggered = false;
+      this->state = true;
+    }
+    return this->state ? this->high : this->low;
+  }
+
+  template <typename R> void BangBangConditional<R>::callOperator(const Number& val, const Number& ref) {
+    bool result = Conditional<Number>::compare(this->comparator, val, ref);
+    if(!this->triggered && result) {
+      this->triggered = true;
+      this->executeCallback(val, ref);
+    } else if(!result) {
+      this->triggered = false;
+    }
+  }
+
+  template <typename R> LatchingConditional<R>::LatchingConditional(const void* rising, const void* falling, callback_type_t cbtype, bool invert)
+    : state(true), triggered(false), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<bool, R>(CMP_EQU, !invert, nullptr, cbtype, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(const void* rising, const void* falling, callback_type_t cbtype, bool invert, State<R, R>* chainState)
+    : state(true), triggered(false), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<bool, R>(CMP_EQU, !invert, nullptr, cbtype, invert, chainState) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(cb_none_t rising, cb_none_t falling, bool invert)
+    : LatchingConditional((const void*)rising, (const void*)falling, CB_NONE, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(cb_none_t cb, bool invert)
+    : LatchingConditional((const void*)cb, CB_NONE, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(const void* cb, callback_type_t cbtype, bool invert)
+    : LatchingConditional(cb, cb, cbtype, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(const void* cb, callback_type_t cbtype, bool invert, State<R, R>* chainState)
+    : LatchingConditional(cb, cb, cbtype, invert, chainState) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(cb_comp_t rising, cb_comp_t falling, bool invert)
+    : LatchingConditional((const void*)rising, (const void*)falling, CB_COMP, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(cb_comp_t cb, bool invert)
+    : LatchingConditional((const void*)cb, CB_COMP, invert) { }
+
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, const void* rising, const void* falling, callback_type_t cbtype, bool invert)
+    : state(true), triggered(false), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<bool, R>(key, CMP_EQU, !invert, nullptr, cbtype, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, const void* rising, const void* falling, callback_type_t cbtype, bool invert, State<R, R>* chainState)
+    : state(true), triggered(false), rising(rising), falling(falling), latchcbtype(cbtype), ConditionalCallback<bool, R>(key, CMP_EQU, !invert, nullptr, cbtype, invert, chainState, nullptr, nullptr, false) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, cb_none_t rising, cb_none_t falling, bool invert)
+    : LatchingConditional(key, (const void*)rising, (const void*)falling, CB_NONE, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, cb_none_t cb, bool invert)
+    : LatchingConditional(key, (const void*)cb, CB_NONE, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, const void* cb, callback_type_t cbtype, bool invert)
+    : LatchingConditional(key, cb, cb, cbtype, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, const void* cb, callback_type_t cbtype, bool invert, State<R, R>* chainState)
+    : LatchingConditional(key, cb, cb, cbtype, invert, chainState) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, cb_comp_t rising, cb_comp_t falling, bool invert)
+    : LatchingConditional(key, (const void*)rising, (const void*)falling, CB_COMP, invert) { }
+  template <typename R> LatchingConditional<R>::LatchingConditional(fsm_key_t key, cb_comp_t cb, bool invert)
+    : LatchingConditional(key, (const void*)cb, CB_COMP, invert) { }
+
+  template <typename R> void LatchingConditional<R>::callOperator(const bool& val, const bool& ref) {
+    bool result = Conditional<bool>::compare(this->comparator, val, ref);
+    if(!this->triggered && result) {
+      this->triggered = true;
+      this->executeCallback(val, ref);
+    } else if(!result) {
+      this->triggered = false;
+    }
+  }
+
+  template <typename R> R LatchingConditional<R>::childCallback(bool comp, const bool& val, const bool& ref) {
+    this->state = !ref;
+    this->triggered = false;
+    const void* fn = val ? this->rising : this->falling;
+    if(fn == nullptr) return detail::CallbackReturnDefault<R>::value();
+    return detail::LatchingInvoke<R>::call(this->callbacktype, fn, comp, val, ref, this->callbackArgs);
+  }
+
+  template <typename R> const bool& LatchingConditional<R>::childReference(const bool& val) {
+    (void)val;
+    return this->state;
+  }
+
 };
 
 #endif

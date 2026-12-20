@@ -180,218 +180,123 @@ template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addCal
 
 template <> ConditionalCallback<bool>* State<bool>::addCallback(typename ConditionalCallback<bool>::cb_compval_t cb) { return addConditional(new ConditionalCallback<bool>(this->key, CMP_NOP, false, cb)); }
 
-template <> ConditionalCallback<Number>* State<Number>::addLatchingSetFlag(fsm_key_t key, const Number& on, const Number& off, Flag* flag) {
-  return addConditional(new BangBangFlagSet(key, on, off, flag));
-}
-
-template <> ConditionalCallback<Number>* State<Number>::addLatchingSetFlag(const Number& on, const Number& off, Flag* flag) {
-  return addLatchingSetFlag(this->key, on, off, flag);
-}
-
 template <> ConditionalCallback<Number>* State<Number>::addLatchingConditional(fsm_key_t key, const Number& on, const Number& off, const void* cb, callback_type_t cbtype) {
-  return addConditional(new BangBangConditional(key, on, off, cb, cbtype));
+  return addConditional(new BangBangConditional<>(key, on, off, cb, cbtype));
 }
 template <> ConditionalCallback<Number>* State<Number>::addLatchingConditional(const Number& on, const Number& off, const void* cb, callback_type_t cbtype) {
   return addLatchingConditional(this->key, on, off, cb, cbtype);
 }
 
-template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addLatchingSetFlag(fsm_key_t key, const fsm_timestamp_t& on, const fsm_timestamp_t& off, Flag* flag) {
-  return (ConditionalCallback<fsm_timestamp_t>*)(new BangBangFlagSet(key, Number(on), Number(off), flag));
-}
 
-template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addLatchingSetFlag(const fsm_timestamp_t& on, const fsm_timestamp_t& off, Flag* flag) {
-  return addLatchingSetFlag(this->key, on, off, flag);
-}
+// template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addLatchingConditional(fsm_key_t key, const fsm_timestamp_t& on, const fsm_timestamp_t& off, const void* cb, callback_type_t cbtype) {
+//   (void)off;
+//   return addConditional(new ConditionalCallback<fsm_timestamp_t>(key, CMP_EQU, on, cb, cbtype));
+// }
 
-
-template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addLatchingConditional(fsm_key_t key, const fsm_timestamp_t& on, const fsm_timestamp_t& off, const void* cb, callback_type_t cbtype) {
-  return (ConditionalCallback<fsm_timestamp_t>*)(new BangBangConditional(key, Number(on), Number(off), cb, cbtype));
-}
-
-template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addLatchingConditional(const fsm_timestamp_t& on, const fsm_timestamp_t& off, const void* cb, callback_type_t cbtype) {
-  return addLatchingConditional(this->key, on, off, cb, cbtype);
-}
+// template <> ConditionalCallback<fsm_timestamp_t>* State<fsm_timestamp_t>::addLatchingConditional(const fsm_timestamp_t& on, const fsm_timestamp_t& off, const void* cb, callback_type_t cbtype) {
+//   return addLatchingConditional(this->key, on, off, cb, cbtype);
+// }
 
 
 // BOOLEAN HYSTERESIS = STEP CHANGE FILTER
 
 template <> ConditionalCallback<bool>* State<bool>::addLatchingConditional(fsm_key_t key, const bool& on, const bool& off, const void* cb, callback_type_t cbtype) {
-  return addConditional(new LatchingConditional(key, cb, cbtype, (char)on < (char)off));
+  return addConditional(new LatchingConditional<>(key, cb, cbtype, (char)on < (char)off));
 }
 
 template <> ConditionalCallback<bool>* State<bool>::addLatchingConditional(const bool& on, const bool& off, const void* cb, callback_type_t cbtype) {
-  return addConditional(new LatchingConditional(this->key, cb, cbtype, (char)on < (char)off));
+  return addConditional(new LatchingConditional<>(this->key, cb, cbtype, (char)on < (char)off));
 }
 
 
-template <> ConditionalCallback<bool>* State<bool>::addLatchingSetFlag(fsm_key_t key, const bool& on, const bool& off, Flag* flag) {
-  return addConditional(new LatchingFlagSet(key, flag, (char)on < (char)off));
+Variable<void>::Variable(const Number& value) : State<Number>(value) { }
+Variable<void>::Variable(const double& value) : Variable(Number(value)) { }
+Variable<void>::Variable(const float& value) : Variable(Number(value)) { }
+Variable<void>::Variable(const long& value) : Variable(Number(value)) { }
+Variable<void>::Variable(const int& value) : Variable(Number((long)value)) { }
+Variable<void>::Variable(const unsigned long& value) : Variable(Number(value)) { }
+Variable<void>::Variable(const unsigned int& value) : Variable(Number((unsigned long)value)) { }
+
+Variable<void>::Variable(const Number& value, fsm_key_t key) : State<Number>(value, key) { }
+Variable<void>::Variable(const double& value, fsm_key_t key) : Variable(Number(value), key) { }
+Variable<void>::Variable(const float& value, fsm_key_t key) : Variable(Number(value), key) { }
+Variable<void>::Variable(const long& value, fsm_key_t key) : Variable(Number(value), key) { }
+Variable<void>::Variable(const int& value, fsm_key_t key) : Variable(Number((long)value), key) { }
+Variable<void>::Variable(const unsigned long& value, fsm_key_t key) : Variable(Number(value), key) { }
+Variable<void>::Variable(const unsigned int& value, fsm_key_t key) : Variable(Number((unsigned long)value), key) { }
+
+Flag<void>::Flag(const bool& value) : State<bool>(value) { }
+Flag<void>::Flag(fsm_key_t key) : State<bool>(false, key) { }
+Flag<void>::Flag(const bool& value, fsm_key_t key) : State<bool>(value, key) {}
+
+template <> inline
+ConditionalCallback<Number, bool>* State<Number, bool>::addCallback(
+    typename ConditionalCallback<Number, bool>::cb_compval_t cb,
+    State<bool, bool>* chainState) {
+  return addConditional(new ConditionalCallback<Number, bool>(
+      this->key, CMP_NEQ, Number(), cb, chainState));
 }
 
-template <> ConditionalCallback<bool>* State<bool>::addLatchingSetFlag(const bool& on, const bool& off, Flag* flag) {
-  return addLatchingSetFlag(this->key, on, off, flag);
+template <> inline
+ConditionalCallback<Number, Number>* State<Number, Number>::addCallback(
+    typename ConditionalCallback<Number, Number>::cb_compval_t cb,
+    State<Number, Number>* chainState) {
+  return addConditional(new ConditionalCallback<Number, Number>(
+      this->key, CMP_NEQ, Number(), cb, chainState));
 }
 
-
-Variable::Variable(const Number& value) : State<Number>(value) { }
-Variable::Variable(const double& value) : Variable(Number(value)) { }
-Variable::Variable(const float& value) : Variable(Number(value)) { }
-Variable::Variable(const long& value) : Variable(Number(value)) { }
-Variable::Variable(const int& value) : Variable(Number((long)value)) { }
-Variable::Variable(const unsigned long& value) : Variable(Number(value)) { }
-Variable::Variable(const unsigned int& value) : Variable(Number((unsigned long)value)) { }
-
-Variable::Variable(const Number& value, fsm_key_t key) : State<Number>(value, key) { }
-Variable::Variable(const double& value, fsm_key_t key) : Variable(Number(value), key) { }
-Variable::Variable(const float& value, fsm_key_t key) : Variable(Number(value), key) { }
-Variable::Variable(const long& value, fsm_key_t key) : Variable(Number(value), key) { }
-Variable::Variable(const int& value, fsm_key_t key) : Variable(Number((long)value), key) { }
-Variable::Variable(const unsigned long& value, fsm_key_t key) : Variable(Number(value), key) { }
-Variable::Variable(const unsigned int& value, fsm_key_t key) : Variable(Number((unsigned long)value), key) { }
-
-Flag::Flag(const bool& value) : State<bool>(value) { }
-Flag::Flag(fsm_key_t key) : State<bool>(false, key) { }
-Flag::Flag(const bool& value, fsm_key_t key) : State<bool>(value, key) {}
-
-CallbackArgsVariable::CallbackArgsVariable(const Variable& source) : CallbackArgs((const void*)&source, ARGS_VOID_PTR), source(&source) { }
-
-bool CallbackArgsVariable::get(char& out) const {
-  if(this->source == nullptr) return false;
-  out = (char)(double)this->source->get();
-  return true;
+template <> inline
+ConditionalCallback<Number, fsm_timestamp_t>* State<Number, fsm_timestamp_t>::addCallback(
+    typename ConditionalCallback<Number, fsm_timestamp_t>::cb_compval_t cb,
+    State<fsm_timestamp_t, fsm_timestamp_t>* chainState) {
+  return addConditional(new ConditionalCallback<Number, fsm_timestamp_t>(
+      this->key, CMP_NEQ, Number(), cb, chainState));
 }
 
-bool CallbackArgsVariable::get(short& out) const {
-  if(this->source == nullptr) return false;
-  out = (short)(double)this->source->get();
-  return true;
+template <> inline
+ConditionalCallback<bool, bool>* State<bool, bool>::addCallback(
+    typename ConditionalCallback<bool, bool>::cb_compval_t cb,
+    State<bool, bool>* chainState) {
+  return addConditional(new ConditionalCallback<bool, bool>(
+      this->key, CMP_NOP, false, cb, chainState));
 }
 
-bool CallbackArgsVariable::get(int& out) const {
-  if(this->source == nullptr) return false;
-  out = (int)(double)this->source->get();
-  return true;
+template <> inline
+ConditionalCallback<bool, Number>* State<bool, Number>::addCallback(
+    typename ConditionalCallback<bool, Number>::cb_compval_t cb,
+    State<Number, Number>* chainState) {
+  return addConditional(new ConditionalCallback<bool, Number>(
+      this->key, CMP_NOP, false, cb, chainState));
 }
 
-bool CallbackArgsVariable::get(long& out) const {
-  if(this->source == nullptr) return false;
-  out = (long)(double)this->source->get();
-  return true;
+template <> inline
+ConditionalCallback<bool, fsm_timestamp_t>* State<bool, fsm_timestamp_t>::addCallback(
+    typename ConditionalCallback<bool, fsm_timestamp_t>::cb_compval_t cb,
+    State<fsm_timestamp_t, fsm_timestamp_t>* chainState) {
+  return addConditional(new ConditionalCallback<bool, fsm_timestamp_t>(
+      this->key, CMP_NOP, false, cb, chainState));
 }
 
-bool CallbackArgsVariable::get(unsigned char& out) const {
-  if(this->source == nullptr) return false;
-  out = (unsigned char)(double)this->source->get();
-  return true;
+template <> inline
+ConditionalCallback<fsm_timestamp_t, bool>* State<fsm_timestamp_t, bool>::addCallback(
+    typename ConditionalCallback<fsm_timestamp_t, bool>::cb_compval_t cb,
+    State<bool, bool>* chainState) {
+  return addConditional(new ConditionalCallback<fsm_timestamp_t, bool>(
+      this->key, CMP_NEQ, (fsm_timestamp_t)-1, cb, chainState));
 }
 
-bool CallbackArgsVariable::get(unsigned short& out) const {
-  if(this->source == nullptr) return false;
-  out = (unsigned short)(double)this->source->get();
-  return true;
+template <> inline
+ConditionalCallback<fsm_timestamp_t, Number>* State<fsm_timestamp_t, Number>::addCallback(
+    typename ConditionalCallback<fsm_timestamp_t, Number>::cb_compval_t cb,
+    State<Number, Number>* chainState) {
+  return addConditional(new ConditionalCallback<fsm_timestamp_t, Number>(
+      this->key, CMP_NEQ, (fsm_timestamp_t)-1, cb, chainState));
 }
 
-bool CallbackArgsVariable::get(unsigned int& out) const {
-  if(this->source == nullptr) return false;
-  out = (unsigned int)(double)this->source->get();
-  return true;
-}
-
-bool CallbackArgsVariable::get(unsigned long& out) const {
-  if(this->source == nullptr) return false;
-  out = (unsigned long)(double)this->source->get();
-  return true;
-}
-
-bool CallbackArgsVariable::get(float& out) const {
-  if(this->source == nullptr) return false;
-  out = (float)(double)this->source->get();
-  return true;
-}
-
-bool CallbackArgsVariable::get(double& out) const {
-  if(this->source == nullptr) return false;
-  out = (double)this->source->get();
-  return true;
-}
-
-CallbacksArgsFlag::CallbacksArgsFlag(const Flag& source) : CallbackArgs((const void*)&source, ARGS_VOID_PTR), source(&source) { }
-
-bool CallbacksArgsFlag::get(bool& out) const {
-  if(this->source == nullptr) return false;
-  out = this->source->get();
-  return true;
-}
-
-CallbackArgsCompound::CallbackArgsCompound() : CallbackArgs(nullptr, ARGS_COMPOUND), variables(false), flags(false) { }
-
-CallbackArgsCompound::~CallbackArgsCompound() {
-  if(this->variableValues != nullptr) {
-    delete[] this->variableValues;
-    this->variableValues = nullptr;
-  }
-  if(this->flagValues != nullptr) {
-    delete[] this->flagValues;
-    this->flagValues = nullptr;
-  }
-  this->flagValuesCount = 0;
-  this->variableValuesCount = 0;
-}
-
-bool CallbackArgsCompound::get(callback_args_compound_values_t& out) const {
-  const unsigned int currentFlagCount = this->flags.size();
-  const unsigned int currentVariableCount = this->variables.size();
-
-  if(currentFlagCount != this->flagValuesCount) {
-    if(this->flagValues != nullptr) delete[] this->flagValues;
-    this->flagValues = (currentFlagCount > 0) ? new bool[currentFlagCount] : nullptr;
-    this->flagValuesCount = currentFlagCount;
-  }
-
-  if(currentVariableCount != this->variableValuesCount) {
-    if(this->variableValues != nullptr) delete[] this->variableValues;
-    this->variableValues = (currentVariableCount > 0) ? new Number[currentVariableCount] : nullptr;
-    this->variableValuesCount = currentVariableCount;
-  }
-
-  if(currentFlagCount > 0 && this->flagValues == nullptr) return false;
-  if(currentVariableCount > 0 && this->variableValues == nullptr) return false;
-
-  for(unsigned int i = 0; i < currentFlagCount; i++) {
-    Flag* flag = this->flags.getByFirstOccurrence((uint8_t)i);
-    if(flag == nullptr) continue;
-    this->flagValues[i] = flag->get();
-  }
-
-  for(unsigned int i = 0; i < currentVariableCount; i++) {
-    Variable* variable = this->variables.getByFirstOccurrence((uint8_t)i);
-    if(variable == nullptr) continue;
-    this->variableValues[i] = variable->get();
-  }
-
-  out.flags = this->flagValues;
-  out.flagCount = currentFlagCount;
-  out.variables = this->variableValues;
-  out.variableCount = currentVariableCount;
-  return true;
-}
-
-void CallbackArgsCompound::addVariable(const char* key, Variable* variable, bool overwrite) {
-  if(key == nullptr || variable == nullptr) return;
-  this->variables.set(key, variable, overwrite);
-}
-
-void CallbackArgsCompound::addFlag(const char* key, Flag* flag, bool overwrite) {
-  if(key == nullptr || flag == nullptr) return;
-  this->flags.set(key, flag, overwrite);
-}
-
-Variable* CallbackArgsCompound::getVariable(const char* key) const {
-  if(key == nullptr) return nullptr;
-  return this->variables[key];
-}
-
-Flag* CallbackArgsCompound::getFlag(const char* key) const {
-  if(key == nullptr) return nullptr;
-  return this->flags[key];
+template <> inline
+ConditionalCallback<fsm_timestamp_t, fsm_timestamp_t>* State<fsm_timestamp_t, fsm_timestamp_t>::addCallback(
+    typename ConditionalCallback<fsm_timestamp_t, fsm_timestamp_t>::cb_compval_t cb,
+    State<fsm_timestamp_t, fsm_timestamp_t>* chainState) {
+  return addConditional(new ConditionalCallback<fsm_timestamp_t, fsm_timestamp_t>(
+      this->key, CMP_NEQ, (fsm_timestamp_t)-1, cb, chainState));
 }

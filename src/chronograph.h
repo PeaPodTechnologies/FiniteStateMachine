@@ -60,15 +60,15 @@ namespace FSM {
 
   class FlagInterval : public IntervalCallback<void> {
     private:
-      Flag* flag;
+      Flag<void>* flag;
     protected:
       void childCallback(bool comp, const fsm_timestamp_t& val, const fsm_timestamp_t& ref) override;
     public:
-      FlagInterval(const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
-      FlagInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase,  Flag* flag, bool invert = false);
+      FlagInterval(const fsm_timestamp_t& delta, Flag<void>* flag, bool invert = false);
+      FlagInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase,  Flag<void>* flag, bool invert = false);
 
-      FlagInterval(fsm_key_t key, const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
-      FlagInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase,  Flag* flag, bool invert = false);
+      FlagInterval(fsm_key_t key, const fsm_timestamp_t& delta, Flag<void>* flag, bool invert = false);
+      FlagInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase,  Flag<void>* flag, bool invert = false);
   };
 
   template <typename R = void> class ChronoEvent : public ConditionalCallback<fsm_timestamp_t, R> {
@@ -125,7 +125,7 @@ namespace FSM {
 
   class FlagEvent : public ChronoEvent<void> {
     private:
-      Flag* const flag;
+      Flag<void>* const flag;
 
       // Has the callback been triggered yet?
       bool triggered = false;
@@ -133,8 +133,8 @@ namespace FSM {
       void callOperator(const fsm_timestamp_t& val, const fsm_timestamp_t& ref) override;
       void childCallback(bool comp, const fsm_timestamp_t& val, const fsm_timestamp_t& ref) override;
     public:
-      FlagEvent(const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
-      FlagEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
+      FlagEvent(const fsm_timestamp_t& timestamp, Flag<void>* flag, bool invert = false);
+      FlagEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag<void>* flag, bool invert = false);
   };
 
   template <typename R = void> class Chronograph : protected State<fsm_timestamp_t> {
@@ -167,10 +167,10 @@ namespace FSM {
       ConditionalCallback<fsm_timestamp_t, R>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
       ConditionalCallback<fsm_timestamp_t, R>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
 
-      ChronoEvent<void>* addEventFlag(const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
-      ChronoEvent<void>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
-      ConditionalCallback<fsm_timestamp_t>* addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      ConditionalCallback<fsm_timestamp_t>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
+      template <typename O = void> ChronoEvent<void>* addEventFlag(const fsm_timestamp_t& timestamp, Flag<O>* flag, bool invert = false);
+      template <typename O = void> ChronoEvent<void>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag<O>* flag, bool invert = false);
+      template <typename O = void> ConditionalCallback<fsm_timestamp_t>* addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> ConditionalCallback<fsm_timestamp_t>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
 
       IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
       IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
@@ -189,15 +189,15 @@ namespace FSM {
       IntervalCallback<R>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
       IntervalCallback<R>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false, State<R, R>* chainState = nullptr);
 
-      IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
-      IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
-      IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert = false);
-      IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, Flag<O>* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag<O>* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag<O>* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag<O>* flag, bool invert = false);
 
-      IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<R>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
 
       IntervalCallback<R>* addTwentyFourTimeout(const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
       IntervalCallback<R>* addTwentyFourTimeout(fsm_key_t key, const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compval_t cb, bool invert = false, State<R, R>* chainState = nullptr);
@@ -245,10 +245,10 @@ namespace FSM {
       ConditionalCallback<fsm_timestamp_t>* addEvent(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false);
       ConditionalCallback<fsm_timestamp_t>* addEvent(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false);
 
-      ChronoEvent<void>* addEventFlag(const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
-      ChronoEvent<void>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag* flag, bool invert = false);
-      ConditionalCallback<fsm_timestamp_t>* addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      ConditionalCallback<fsm_timestamp_t>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
+      template <typename O = void> ChronoEvent<void>* addEventFlag(const fsm_timestamp_t& timestamp, Flag<O>* flag, bool invert = false);
+      template <typename O = void> ChronoEvent<void>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag<O>* flag, bool invert = false);
+      template <typename O = void> ConditionalCallback<fsm_timestamp_t>* addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> ConditionalCallback<fsm_timestamp_t>* addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
 
       IntervalCallback<void>* addInterval(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false);
       IntervalCallback<void>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false);
@@ -267,15 +267,15 @@ namespace FSM {
       IntervalCallback<void>* addInterval(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false);
       IntervalCallback<void>* addInterval(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t&phase, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const CallbackArgs& callbackArgs, bool invert = false);
 
-      IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
-      IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag* flag, bool invert = false);
-      IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert = false);
-      IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, Flag<O>* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag<O>* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag<O>* flag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag<O>* flag, bool invert = false);
 
-      IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
-      IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
+      template <typename O = void> IntervalCallback<void>* addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert = false);
 
       IntervalCallback<void>* addTwentyFourTimeout(const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false);
       IntervalCallback<void>* addTwentyFourTimeout(fsm_key_t key, const fsm_timestamp_t& delay, typename ConditionalCallback<fsm_timestamp_t>::cb_compval_t cb, bool invert = false);

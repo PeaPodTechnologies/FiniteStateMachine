@@ -199,39 +199,47 @@ namespace FSM {
     return this->addInterval(key, delta, phase, cb, &callbackArgs, invert, false, chainState);
   }
 
-  template <typename R> ChronoEvent<void>* Chronograph<R>::addEventFlag(const fsm_timestamp_t& timestamp, Flag* flag, bool invert) {
+  template <typename R> template <typename O>
+  ChronoEvent<void>* Chronograph<R>::addEventFlag(const fsm_timestamp_t& timestamp, Flag<O>* flag, bool invert) {
     return this->addEventFlag(flag->getKey(), timestamp, flag, invert);
   }
 
-  template <typename R> ChronoEvent<void>* Chronograph<R>::addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag* flag, bool invert) {
+  template <typename R> template <typename O>
+  ChronoEvent<void>* Chronograph<R>::addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, Flag<O>* flag, bool invert) {
     FlagEvent* event = new FlagEvent(key, timestamp, flag, invert);
     State<fsm_timestamp_t>::addConditional(event);
     return event;
   }
 
-  template <typename R> ConditionalCallback<fsm_timestamp_t>* Chronograph<R>::addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert) {
+  template <typename R> template <typename O>
+  ConditionalCallback<fsm_timestamp_t>* Chronograph<R>::addEventFlag(const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert) {
     return this->addEventFlag(callbackFlag.getKey(), timestamp, cb, callbackFlag, invert);
   }
 
-  template <typename R> ConditionalCallback<fsm_timestamp_t>* Chronograph<R>::addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert) {
-    CallbacksArgsFlag* args = new CallbacksArgsFlag(callbackFlag);
+  template <typename R> template <typename O>
+  ConditionalCallback<fsm_timestamp_t>* Chronograph<R>::addEventFlag(fsm_key_t key, const fsm_timestamp_t& timestamp, typename ConditionalCallback<fsm_timestamp_t>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert) {
+    CallbackArgsFlag<O>* args = new CallbackArgsFlag<O>(callbackFlag);
     return State<fsm_timestamp_t>::addConditional(new ChronoEvent<R>(key, timestamp, cb, args, nullptr, invert, true));
   }
 
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, Flag* flag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, Flag<O>* flag, bool invert) {
     return this->addIntervalFlag(flag->getKey(), delta, 0, flag, invert);
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag* flag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, Flag<O>* flag, bool invert) {
     return this->addIntervalFlag(key, delta, 0, flag, invert);
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag<O>* flag, bool invert) {
     return this->addIntervalFlag(flag->getKey(), delta, phase, flag, invert);
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag* flag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, Flag<O>* flag, bool invert) {
     for(unsigned int i = 0; i < MAX_INTERVALS; i++) {
       if(this->intervals[i] == nullptr) {
         // this->intervals[i] = detail::FlagIntervalFactory<R>::create(key, delta, phase, flag, invert);
@@ -242,22 +250,26 @@ namespace FSM {
     return nullptr;
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert) {
     return this->addIntervalFlag(callbackFlag.getKey(), delta, 0, cb, callbackFlag, invert);
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert) {
     return this->addIntervalFlag(key, delta, 0, cb, callbackFlag, invert);
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert) {
     return this->addIntervalFlag(callbackFlag.getKey(), delta, phase, cb, callbackFlag, invert);
   }
 
-  template <typename R> IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag& callbackFlag, bool invert) {
+  template <typename R> template <typename O>
+  IntervalCallback<R>* Chronograph<R>::addIntervalFlag(fsm_key_t key, const fsm_timestamp_t& delta, const fsm_timestamp_t& phase, typename ConditionalCallback<fsm_timestamp_t, R>::cb_compvalrefargs_t cb, const Flag<O>& callbackFlag, bool invert) {
     for(unsigned int i = 0; i < MAX_INTERVALS; i++) {
       if(this->intervals[i] == nullptr) {
-        CallbacksArgsFlag* args = new CallbacksArgsFlag(callbackFlag);
+        CallbackArgsFlag<O>* args = new CallbackArgsFlag<O>(callbackFlag);
         // this->intervals[i] = detail::IntervalFactory<R>::create(key, delta, phase, (const void*)cb, CB_COMPVALREFARGS, invert, nullptr, args, true);
         this->intervals[i] = new IntervalCallback<R>(key, delta, phase, (const void*)cb, CB_COMPVALREFARGS, invert, args, true);
         return this->intervals[i];

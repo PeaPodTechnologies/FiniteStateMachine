@@ -270,7 +270,7 @@ namespace FSM {
       void executeCallback(const T& val, const T& ref);
   };
 
-  class BangBangConditional : public ConditionalCallback<Number> {
+  template <typename R = void> class BangBangConditional : public ConditionalCallback<Number, R> {
     private:
       bool state = false;
 
@@ -285,8 +285,14 @@ namespace FSM {
 
       const callback_type_t latchcbtype;
 
+      using cb_none_t = typename ConditionalCallback<Number, R>::cb_none_t;
+      using cb_comp_t = typename ConditionalCallback<Number, R>::cb_comp_t;
+      using cb_compval_t = typename ConditionalCallback<Number, R>::cb_compval_t;
+      using cb_compvalref_t = typename ConditionalCallback<Number, R>::cb_compvalref_t;
+      using cb_compvalrefargs_t = typename ConditionalCallback<Number, R>::cb_compvalrefargs_t;
+
     protected:
-      void childCallback(bool comp, const Number& val, const Number& ref) override;
+      R childCallback(bool comp, const Number& val, const Number& ref) override;
       const Number& childReference(const Number& val) override;
       void callOperator(const Number& val, const Number& ref) override;
     public:
@@ -298,16 +304,20 @@ namespace FSM {
       */
       BangBangConditional(const Number& lo, const Number& hi, cb_none_t rising, cb_none_t falling);
       BangBangConditional(const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype);
+      BangBangConditional(const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype, State<R, R>* chainState);
       BangBangConditional(const Number& lo, const Number& hi, cb_none_t cb);
       BangBangConditional(const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype);
+      BangBangConditional(const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype, State<R, R>* chainState);
 
       BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, cb_none_t rising, cb_none_t falling);
       BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype);
+      BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* rising, const void* falling, callback_type_t cbtype, State<R, R>* chainState);
       BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, cb_none_t cb);
       BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype);
+      BangBangConditional(fsm_key_t key, const Number& lo, const Number& hi, const void* cb, callback_type_t cbtype, State<R, R>* chainState);
   };
 
-  class LatchingConditional : public ConditionalCallback<bool> {
+  template <typename R = void> class LatchingConditional : public ConditionalCallback<bool, R> {
     private:
       bool state = true;
 
@@ -319,23 +329,33 @@ namespace FSM {
 
       const callback_type_t latchcbtype;
 
+      using cb_none_t = typename ConditionalCallback<bool, R>::cb_none_t;
+      using cb_comp_t = typename ConditionalCallback<bool, R>::cb_comp_t;
+      using cb_compval_t = typename ConditionalCallback<bool, R>::cb_compval_t;
+      using cb_compvalref_t = typename ConditionalCallback<bool, R>::cb_compvalref_t;
+      using cb_compvalrefargs_t = typename ConditionalCallback<bool, R>::cb_compvalrefargs_t;
+
     protected:
-      void childCallback(bool comp, const bool& val, const bool& ref) override;
+      R childCallback(bool comp, const bool& val, const bool& ref) override;
       const bool& childReference(const bool& val) override;
       void callOperator(const bool& val, const bool& ref) override;
     public:
       LatchingConditional(cb_none_t rising, cb_none_t falling, bool invert = false);
       LatchingConditional(const void* rising, const void* falling, callback_type_t cbtype, bool invert = false);
+      LatchingConditional(const void* rising, const void* falling, callback_type_t cbtype, bool invert, State<R, R>* chainState);
       explicit LatchingConditional(cb_none_t cb, bool invert = false);
       LatchingConditional(const void* cb, callback_type_t cbtype, bool invert = false);
+      LatchingConditional(const void* cb, callback_type_t cbtype, bool invert, State<R, R>* chainState);
       
       LatchingConditional(cb_comp_t rising, cb_comp_t falling, bool invert = false);
       explicit LatchingConditional(cb_comp_t cb, bool invert = false);
 
       LatchingConditional(fsm_key_t key, cb_none_t rising, cb_none_t falling, bool invert = false);
       LatchingConditional(fsm_key_t key, const void* rising, const void* falling, callback_type_t cbtype, bool invert = false);
+      LatchingConditional(fsm_key_t key, const void* rising, const void* falling, callback_type_t cbtype, bool invert, State<R, R>* chainState);
       LatchingConditional(fsm_key_t key, cb_none_t cb, bool invert = false);
       LatchingConditional(fsm_key_t key, const void* cb, callback_type_t cbtype, bool invert = false);
+      LatchingConditional(fsm_key_t key, const void* cb, callback_type_t cbtype, bool invert, State<R, R>* chainState);
 
       LatchingConditional(fsm_key_t key, cb_comp_t rising, cb_comp_t falling, bool invert = false);
       LatchingConditional(fsm_key_t key, cb_comp_t cb, bool invert = false);
